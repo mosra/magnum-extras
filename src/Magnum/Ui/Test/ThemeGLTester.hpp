@@ -112,10 +112,9 @@ ThemeGLTester::ThemeGLTester(const Containers::ArrayView<const Theme>& themes): 
         _importerManager.setPreferredPlugins("PngImporter", {"StbImageImporter"});
     }
     /* Prefer the StbTrueTypeFont so we don't have differences in font
-       rasterization when TrueTypeFont is available */
-    if(_fontManager.load("StbTrueTypeFont") & PluginManager::LoadState::Loaded) {
+       rasterization when FreeTypeFont is available */
+    if(_fontManager.load("StbTrueTypeFont") & PluginManager::LoadState::Loaded)
         _fontManager.setPreferredPlugins("TrueTypeFont", {"StbTrueTypeFont"});
-    }
 
     /* Create just one actually filled UI for each possible theme. Skip this on
        SwiftShader as it counts UBO size towards the uniform count limit, dying
