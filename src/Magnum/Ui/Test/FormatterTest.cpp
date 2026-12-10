@@ -987,7 +987,7 @@ const struct {
     {"duplicated minus sign", "--1337"},
     {"duplicated plus sign", "++1337"},
     {"plus and minus sign", "+-1337"},
-    {"minus and plus sign", "+-1337"},
+    {"minus and plus sign", "-+1337"},
 
     /* Cases that currently fail but maybe eventually shouldn't? */
     {"space in the middle", "420 69"},
@@ -1224,7 +1224,7 @@ const struct {
     {"duplicated minus sign", "--feed"},
     {"duplicated plus sign", "++feed"},
     {"plus and minus sign", "+-feed"},
-    {"minus and plus sign", "+-feed"},
+    {"minus and plus sign", "-+feed"},
     {"leading zeros before the hex prefix", "0000x0ab"},
     {"both hex and hash prefix", "#0xabcdef"},
     /* All cases enumerated to catch Emscripten / musl edge cases where it
