@@ -204,6 +204,11 @@ ThemeTest::ThemeTest() {
     addTests({&ThemeTest::applyTextLayerTwice,
 
               &ThemeTest::removePreviousAnimationForBlinkingCursor});
+
+    /* Prefer the StbTrueTypeFont so we don't have differences in font
+       rasterization (and thus atlas packing) when FreeTypeFont is available */
+    if(_fontManager.load("StbTrueTypeFont") & PluginManager::LoadState::Loaded)
+        _fontManager.setPreferredPlugins("TrueTypeFont", {"StbTrueTypeFont"});
 }
 
 using Implementation::BaseStyle;
@@ -826,16 +831,14 @@ void ThemeTest::applyTextLayerTwice() {
     struct Interface: UserInterface {
         explicit Interface(NoCreateT): UserInterface{NoCreate} {}
     } ui{NoCreate};
-    /* Window size isn't used for anything, use a 1.5x DPI scaling to have the
-       glyph cache fully filled */
-    ui.setSize({200, 300}, {1, 1}, {300, 450});
+    ui.setSize({200, 300});
 
     struct: Text::AbstractGlyphCache {
         using Text::AbstractGlyphCache::AbstractGlyphCache;
 
         Text::GlyphCacheFeatures doFeatures() const override { return {}; }
         void doSetImage(const Vector2i&, const ImageView2D&) override {}
-    } glyphCache{PixelFormat::R8Unorm, {1024, 512}};
+    } glyphCache{PixelFormat::R8Unorm, {512, 512}};
 
     struct TestTextLayerShared: TextLayer::Shared {
         explicit TestTextLayerShared(Text::AbstractGlyphCache& glyphCache): TextLayer::Shared{glyphCache, Configuration{TextStyleUniformCount, TextStyleCount}

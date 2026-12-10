@@ -333,9 +333,12 @@ UnsignedInt DarkTheme::doTextLayerEditingStyleCount() const {
     return Containers::arraySize(TextEditingStyleUniformMappingDark);
 }
 
-Vector3i DarkTheme::doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2&, const Vector2i&) const {
-    /** @todo Make this dependent on DPI scale */
-    return {1024, 512, 1};
+Vector3i DarkTheme::doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2& uiSize, const Vector2i& framebufferSize) const {
+    const Vector2i ratio = Vector2i{Math::ceil(Vector2{framebufferSize}/uiSize)};
+    /* With 1x scaling the glyphs may even tightly fit into 512x256 with
+       FreeTypeFont but with an assumption that more icon / font sizes get
+       added have a room for more. */
+    return {512*ratio.x(), 512*ratio.y(), 1};
 }
 
 UnsignedInt DarkTheme::doLayoutLayerStyleCount() const {
