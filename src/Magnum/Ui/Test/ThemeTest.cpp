@@ -75,6 +75,7 @@ struct ThemeTest: TestSuite::Tester {
     void passwordFontShape();
 
     void apply();
+    void applyTextLayerGlyphCache3D();
     void applyTextLayerCannotOpenFont();
     void applyTextLayerCannotFillCache();
     void applyTextLayerTwice();
@@ -196,7 +197,8 @@ ThemeTest::ThemeTest() {
     addInstancedTests({&ThemeTest::apply},
         Containers::arraySize(ApplyData));
 
-    addTests({&ThemeTest::applyTextLayerCannotOpenFont});
+    addTests({&ThemeTest::applyTextLayerGlyphCache3D,
+              &ThemeTest::applyTextLayerCannotOpenFont});
 
     addInstancedTests({&ThemeTest::applyTextLayerCannotFillCache},
         Containers::arraySize(ApplyTextLayerCannotFillCacheData));
@@ -727,6 +729,47 @@ void ThemeTest::apply() {
     if(data.features >= ThemeFeature::GenericLayouter) {
         /* Nothing to check here */
     }
+}
+
+void ThemeTest::applyTextLayerGlyphCache3D() {
+    /* Verifies that overriding the glyph cache size to more than one layer
+       doesn't trigger any assertions due to the theme internals assuming it's
+       just 2D. */
+
+    if(!(_fontManager.load("TrueTypeFont") & PluginManager::LoadState::Loaded))
+        CORRADE_SKIP("TrueTypeFont plugin not found.");
+
+    struct Interface: UserInterface {
+        explicit Interface(NoCreateT): UserInterface{NoCreate} {}
+    } ui{NoCreate};
+    ui.setSize({200, 300});
+
+    struct: Text::AbstractGlyphCache {
+        using Text::AbstractGlyphCache::AbstractGlyphCache;
+
+        Text::GlyphCacheFeatures doFeatures() const override { return {}; }
+        void doSetImage(const Vector2i&, const ImageView2D&) override {}
+        void doSetImage(const Vector3i&, const ImageView3D&) override {}
+    } glyphCache{PixelFormat::R8Unorm, {512, 512, 2}};
+
+    struct LayerShared: TextLayer::Shared {
+        explicit LayerShared(Text::AbstractGlyphCache& glyphCache): TextLayer::Shared{glyphCache, Configuration{TextStyleUniformCount, TextStyleCount}
+            .setEditingStyleCount(TextEditingStyleUniformCount)
+        } {}
+
+        void doSetStyle(const TextLayerCommonStyleUniform&, Containers::ArrayView<const TextLayerStyleUniform>) override {}
+        void doSetEditingStyle(const TextLayerCommonEditingStyleUniform&, Containers::ArrayView<const TextLayerEditingStyleUniform>) override {}
+    } layerShared{glyphCache};
+
+    struct Layer: TextLayer {
+        explicit Layer(LayerHandle handle, Shared& shared): TextLayer{handle, shared} {}
+    };
+    ui.setTextLayerInstance(Containers::pointer<Layer>(ui.createLayer(), layerShared));
+
+    DarkTheme theme;
+    theme.setTextLayerGlyphCacheSize({512, 512, 2});
+    CORRADE_VERIFY(theme.apply(ui, ThemeFeature::TextLayer, &_fontManager));
+    CORRADE_COMPARE(ui.textLayer().shared().glyphCache().atlas().filledSize(), (Vector3i{512, 512, 1}));
 }
 
 void ThemeTest::applyTextLayerCannotOpenFont() {
