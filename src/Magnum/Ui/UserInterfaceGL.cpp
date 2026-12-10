@@ -230,7 +230,7 @@ bool UserInterfaceGL::trySetTheme(const AbstractTheme& theme, const ThemeFeature
         state.textLayerShared = TextLayerGL::Shared{
             Text::GlyphCacheArrayGL{
                 theme.textLayerGlyphCacheFormat(),
-                theme.textLayerGlyphCacheSize(features),
+                theme.textLayerGlyphCacheSize(features, size(), framebufferSize()),
                 theme.textLayerGlyphCachePadding()},
             TextLayer::Shared::Configuration{theme.textLayerStyleUniformCount(),
                                              theme.textLayerStyleCount()}

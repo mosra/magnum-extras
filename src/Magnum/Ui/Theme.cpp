@@ -333,7 +333,7 @@ UnsignedInt DarkTheme::doTextLayerEditingStyleCount() const {
     return Containers::arraySize(TextEditingStyleUniformMappingDark);
 }
 
-Vector3i DarkTheme::doTextLayerGlyphCacheSize(ThemeFeatures) const {
+Vector3i DarkTheme::doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2&, const Vector2i&) const {
     /** @todo Make this dependent on DPI scale */
     return {1024, 512, 1};
 }

@@ -491,7 +491,9 @@ void UserInterfaceGLTest::construct() {
         }
         UnsignedInt doBaseLayerStyleCount() const override { return 1; }
         UnsignedInt doTextLayerStyleCount() const override { return 1; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{100.0f, 150.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{200, 300}));
             return Vector3i{1};
         }
         bool doApply(UserInterface&, ThemeFeatures features, PluginManager::Manager<Text::AbstractFont>*) const override {
@@ -544,7 +546,9 @@ void UserInterfaceGLTest::constructSingleSize() {
         }
         UnsignedInt doBaseLayerStyleCount() const override { return 1; }
         UnsignedInt doTextLayerStyleCount() const override { return 1; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{200.0f, 300.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{200, 300}));
             return Vector3i{1};
         }
         bool doApply(UserInterface&, ThemeFeatures features, PluginManager::Manager<Text::AbstractFont>*) const override {
@@ -626,7 +630,9 @@ void UserInterfaceGLTest::create() {
         }
         UnsignedInt doBaseLayerStyleCount() const override { return 1; }
         UnsignedInt doTextLayerStyleCount() const override { return 1; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{100.0f, 150.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{200, 300}));
             return Vector3i{1};
         }
         bool doApply(UserInterface&, ThemeFeatures features, PluginManager::Manager<Text::AbstractFont>*) const override {
@@ -684,7 +690,9 @@ void UserInterfaceGLTest::createSingleSize() {
         }
         UnsignedInt doBaseLayerStyleCount() const override { return 1; }
         UnsignedInt doTextLayerStyleCount() const override { return 1; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{200.0f, 300.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{200, 300}));
             return Vector3i{1};
         }
         bool doApply(UserInterface&, ThemeFeatures features, PluginManager::Manager<Text::AbstractFont>*) const override {
@@ -743,7 +751,7 @@ void UserInterfaceGLTest::createAlreadyCreated() {
         UnsignedInt doBaseLayerStyleCount() const override { return 1; }
         UnsignedInt doTextLayerStyleCount() const override { return 1; }
         UnsignedInt doLayoutLayerStyleCount() const override { return 1; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2&, const Vector2i&) const override {
             return {100, 100, 1};
         }
         bool doApply(UserInterface&, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override {
@@ -844,7 +852,9 @@ void UserInterfaceGLTest::setTheme() {
         UnsignedInt doTextLayerEditingStyleCount() const override { return 7; }
         UnsignedInt doTextLayerDynamicStyleCount() const override { return 13; }
         PixelFormat doTextLayerGlyphCacheFormat() const override { return PixelFormat::R16F; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features, const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{100.0f, 150.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{200, 300}));
             _glyphCacheSizeQueriedFeatures = features;
             return {16, 24, 3};
         }
@@ -872,7 +882,9 @@ void UserInterfaceGLTest::setTheme() {
     } theme{applyCalled, glyphCacheSizeQueriedFeatures, actualFeatures, data.supportedFeatures, data.succeed};
 
     UserInterfaceGL ui{NoCreate};
-    ui.setSize({200, 300});
+    /* Window size deliberately weird as it shouldn't get passed anywhere into
+       the theme */
+    ui.setSize({100.0f, 150.0f}, {189.0f, 337.0f}, {200, 300});
     CORRADE_VERIFY(!ui.hasRendererInstance());
     CORRADE_COMPARE(ui.layerUsedCount(), 0);
 

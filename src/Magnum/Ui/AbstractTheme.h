@@ -540,12 +540,15 @@ class MAGNUM_UI_EXPORT AbstractTheme {
         /**
          * @brief Text layer glyph cache size
          *
-         * Expects that @ref ThemeFeature::TextLayer is supported and that
+         * Expects that @ref ThemeFeature::TextLayer is supported, that
          * @p features are a subset of @ref features() and contain at least
-         * @ref ThemeFeature::TextLayer. The implementation may choose to
-         * return a different value based on which other features are present
-         * in @p features. The returned value is passed to text layer's
-         * @ref Text::GlyphCacheGL constructor by
+         * @ref ThemeFeature::TextLayer and that @p uiSize and
+         * @p framebufferSize are non-zero.
+         *
+         * The implementation may choose to return a different value based on
+         * which other features are present in @p features, and based on the
+         * ratio of @p uiSize and @p framebufferSize. The returned value is
+         * passed to text layer's @ref Text::GlyphCacheGL constructor by
          * @ref UserInterfaceGL::setTheme(). Call
          * @ref setTextLayerGlyphCacheSize() to enlarge the glyph cache if the
          * application needs to store more glyphs.
@@ -556,7 +559,7 @@ class MAGNUM_UI_EXPORT AbstractTheme {
          *      @ref textLayerGlyphCacheFormat(),
          *      @ref textLayerGlyphCachePadding(), @ref features()
          */
-        Vector3i textLayerGlyphCacheSize(ThemeFeatures features) const;
+        Vector3i textLayerGlyphCacheSize(ThemeFeatures features, const Vector2& uiSize, const Vector2i& framebufferSize) const;
 
         /**
          * @brief Text layer glyph cache padding
@@ -811,10 +814,14 @@ class MAGNUM_UI_EXPORT AbstractTheme {
          * Guaranteed to be called only if @ref doFeatures() contains
          * @ref ThemeFeature::TextLayer. The @p features are guaranteed to be a
          * subset of @ref features() and contain at least
-         * @ref ThemeFeature::TextLayer. Has to be implemented if
+         * @ref ThemeFeature::TextLayer, @p uiSize and @p framebufferSize
+         * receives @ref AbstractUserInterface::size() and
+         * @relativeref{AbstractUserInterface,framebufferSize()} and can be
+         * used for appropriately scaling the cache if the font is going to be
+         * supersampled for HiDPI screens. Has to be implemented if
          * @ref doFeatures() contains @ref ThemeFeature::TextLayer.
          */
-        virtual Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features) const;
+        virtual Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features, const Vector2& uiSize, const Vector2i& framebufferSize) const;
 
         /**
          * @brief Implementation for @ref textLayerGlyphCacheFormat()

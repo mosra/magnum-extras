@@ -91,6 +91,7 @@ struct AbstractThemeTest: TestSuite::Tester {
 
     void textLayerGlyphCacheSizeNoTextFeature();
     void textLayerGlyphCacheSizeFeaturesNotSupported();
+    void textLayerGlyphCacheSizeZeroSizes();
     void setTextLayerGlyphCacheSize();
 
     void layoutLayer();
@@ -326,6 +327,7 @@ AbstractThemeTest::AbstractThemeTest() {
 
               &AbstractThemeTest::textLayerGlyphCacheSizeNoTextFeature,
               &AbstractThemeTest::textLayerGlyphCacheSizeFeaturesNotSupported,
+              &AbstractThemeTest::textLayerGlyphCacheSizeZeroSizes,
               &AbstractThemeTest::setTextLayerGlyphCacheSize,
 
               &AbstractThemeTest::layoutLayer,
@@ -904,8 +906,10 @@ void AbstractThemeTest::textLayer() {
         PixelFormat doTextLayerGlyphCacheFormat() const override {
             return PixelFormat::RG32F;
         }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features, const Vector2& uiSize, const Vector2i& framebufferSize) const override {
             CORRADE_COMPARE(features, ThemeFeature::TextLayer|ThemeFeature(0x1000));
+            CORRADE_COMPARE(uiSize, (Vector2{5.0f, 6.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{7, 8}));
             return {3, 5, 18};
         }
         Vector2i doTextLayerGlyphCachePadding() const override {
@@ -919,7 +923,7 @@ void AbstractThemeTest::textLayer() {
     CORRADE_COMPARE(theme.textLayerEditingStyleCount(), 7);
     CORRADE_COMPARE(theme.textLayerDynamicStyleCount(), 9);
     CORRADE_COMPARE(theme.textLayerGlyphCacheFormat(), PixelFormat::RG32F);
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature(0x1000)), (Vector3i{3, 5, 18}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature(0x1000), {5.0f, 6.0f}, {7, 8}), (Vector3i{3, 5, 18}));
     CORRADE_COMPARE(theme.textLayerGlyphCachePadding(), (Vector2i{2, 4}));
 }
 
@@ -955,7 +959,7 @@ void AbstractThemeTest::textLayerNotSupported() {
             CORRADE_FAIL("This shouldn't get called.");
             return {};
         }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2&, const Vector2i&) const override {
             CORRADE_FAIL("This shouldn't get called.");
             return {};
         }
@@ -978,7 +982,7 @@ void AbstractThemeTest::textLayerNotSupported() {
     theme.textLayerDynamicStyleCount();
     theme.setTextLayerDynamicStyleCount({});
     theme.textLayerGlyphCacheFormat();
-    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer);
+    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {1.0f, 1.0f}, {1, 1});
     theme.textLayerGlyphCachePadding();
     theme.setTextLayerGlyphCacheSize({});
     CORRADE_COMPARE_AS(out,
@@ -1015,7 +1019,7 @@ void AbstractThemeTest::textLayerNotImplemented() {
     /* textLayerEditingStyleUniformCount(), textLayerEditingStyleCount(),
        textLayerDynamicStyleCount(), textLayerGlyphCacheFormat() and
        textLayerGlyphCachePadding() have defaults, tested below */
-    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer);
+    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {1.0f, 1.0f}, {1, 1});
     CORRADE_COMPARE_AS(out,
         "Ui::AbstractTheme::textLayerStyleCount(): feature advertised but not implemented\n"
         "Ui::AbstractTheme::textLayerStyleCount(): feature advertised but not implemented\n"
@@ -1103,7 +1107,7 @@ void AbstractThemeTest::textLayerGlyphCacheSizeNoTextFeature() {
 
     Containers::String out;
     Error redirectError{&out};
-    theme.textLayerGlyphCacheSize(ThemeFeature::BaseLayer|ThemeFeature(0x8000));
+    theme.textLayerGlyphCacheSize(ThemeFeature::BaseLayer|ThemeFeature(0x8000), {1.0f, 1.0f}, {1, 1});
     CORRADE_COMPARE(out, "Ui::AbstractTheme::textLayerGlyphCacheSize(): expected a superset of Ui::ThemeFeature::TextLayer but got Ui::ThemeFeature::BaseLayer|Ui::ThemeFeature(0x8000)\n");
 }
 
@@ -1119,8 +1123,32 @@ void AbstractThemeTest::textLayerGlyphCacheSizeFeaturesNotSupported() {
 
     Containers::String out;
     Error redirectError{&out};
-    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature::BaseLayer);
+    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature::BaseLayer, {1.0f, 1.0f}, {1, 1});
     CORRADE_COMPARE(out, "Ui::AbstractTheme::textLayerGlyphCacheSize(): Ui::ThemeFeature::BaseLayer|Ui::ThemeFeature::TextLayer not a subset of supported Ui::ThemeFeature::TextLayer\n");
+}
+
+void AbstractThemeTest::textLayerGlyphCacheSizeZeroSizes() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    struct: AbstractTheme {
+        ThemeFeatures doFeatures() const override {
+            return ThemeFeature::TextLayer;
+        }
+        bool doApply(UserInterface&, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override { return {}; }
+    } theme;
+
+    Containers::String out;
+    Error redirectError{&out};
+    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {0.0f, 2.0f}, {3, 4});
+    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {1.0f, 0.0f}, {3, 4});
+    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {1.0f, 2.0f}, {0, 4});
+    theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {1.0f, 2.0f}, {3, 0});
+    CORRADE_COMPARE_AS(out,
+        "Ui::AbstractTheme::textLayerGlyphCacheSize(): expected non-zero sizes but got Vector(0, 2) and Vector(3, 4)\n"
+        "Ui::AbstractTheme::textLayerGlyphCacheSize(): expected non-zero sizes but got Vector(1, 0) and Vector(3, 4)\n"
+        "Ui::AbstractTheme::textLayerGlyphCacheSize(): expected non-zero sizes but got Vector(1, 2) and Vector(0, 4)\n"
+        "Ui::AbstractTheme::textLayerGlyphCacheSize(): expected non-zero sizes but got Vector(1, 2) and Vector(3, 0)\n",
+        TestSuite::Compare::String);
 }
 
 void AbstractThemeTest::setTextLayerGlyphCacheSize() {
@@ -1128,13 +1156,15 @@ void AbstractThemeTest::setTextLayerGlyphCacheSize() {
         ThemeFeatures doFeatures() const override {
             return ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations;
         }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features) const override {
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features, const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            Vector2i ratio = framebufferSize/uiSize;
+
             /** @todo switch to some actual practical feature once it exists,
                 such as toggling distance field fonts, this doesn't make much
                 sense */
             if(features >= ThemeFeature::TextLayerAnimations)
-                return {256, 128, 32};
-            return {16, 32, 8};
+                return {128*ratio.x(), 32*ratio.y(), 32};
+            return {8*ratio.x(), 8*ratio.y(), 8};
         }
         Vector2i doTextLayerGlyphCachePadding() const override {
             return {4, 2};
@@ -1143,42 +1173,46 @@ void AbstractThemeTest::setTextLayerGlyphCacheSize() {
     } theme;
 
     /* By default it returns what the theme says */
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations), (Vector3i{256, 128, 32}));
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer), (Vector3i{16, 32, 8}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations, {50.0f, 30.0f}, {100, 120}), (Vector3i{256, 128, 32}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {50.0f, 30.0f}, {100, 120}), (Vector3i{16, 32, 8}));
     CORRADE_COMPARE(theme.textLayerGlyphCachePadding(), (Vector2i{4, 2}));
 
-    /* Setting a new value */
+    /* Setting a new value that's larger than what the theme says */
     theme.setTextLayerGlyphCacheSize({48, 56, 12}, {6, 8});
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer), (Vector3i{48, 56, 12}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {50.0f, 30.0f}, {100, 120}), (Vector3i{48, 56, 12}));
     CORRADE_COMPARE(theme.textLayerGlyphCachePadding(), (Vector2i{6, 8}));
 
     /* It doesn't get overwritten or forgotten when asking for a size with
-       different features */
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations), (Vector3i{256, 128, 32}));
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer), (Vector3i{48, 56, 12}));
+       different features ... */
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations, {50.0f, 30.0f}, {100, 120}), (Vector3i{256, 128, 32}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {50.0f, 30.0f}, {100, 120}), (Vector3i{48, 56, 12}));
+
+    /* .. or different size ratios */
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations, {1.0f, 1.0f}, {1, 4}), (Vector3i{128, 128, 32}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {1.0f, 1.0f}, {4, 4}), (Vector3i{48, 56, 12}));
 
     /* Setting a new but smaller value than before */
     theme.setTextLayerGlyphCacheSize({24, 48, 10}, {5, 3});
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer), (Vector3i{24, 48, 10}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {50.0f, 30.0f}, {100, 120}), (Vector3i{24, 48, 10}));
     CORRADE_COMPARE(theme.textLayerGlyphCachePadding(), (Vector2i{5, 3}));
 
     /* Setting a value smaller than what theme says picks the theme instead */
     theme.setTextLayerGlyphCacheSize({}, {});
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer), (Vector3i{16, 32, 8}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {50.0f, 30.0f}, {100, 120}), (Vector3i{16, 32, 8}));
     CORRADE_COMPARE(theme.textLayerGlyphCachePadding(), (Vector2i{4, 2}));
 
     /* Setting a new value only picks the dimensions that are actually
        larger */
     theme.setTextLayerGlyphCacheSize({12, 33, 6}, {5, 1});
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer), (Vector3i{16, 33, 8}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {50.0f, 30.0f}, {100, 120}), (Vector3i{16, 33, 8}));
     CORRADE_COMPARE(theme.textLayerGlyphCachePadding(), (Vector2i{5, 2}));
 
     theme.setTextLayerGlyphCacheSize({17, 24, 6}, {3, 3});
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer), (Vector3i{17, 32, 8}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {50.0f, 30.0f}, {100, 120}), (Vector3i{17, 32, 8}));
     CORRADE_COMPARE(theme.textLayerGlyphCachePadding(), (Vector2i{4, 3}));
 
     theme.setTextLayerGlyphCacheSize({12, 24, 12});
-    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer), (Vector3i{16, 32, 12}));
+    CORRADE_COMPARE(theme.textLayerGlyphCacheSize(ThemeFeature::TextLayer, {50.0f, 30.0f}, {100, 120}), (Vector3i{16, 32, 12}));
     CORRADE_COMPARE(theme.textLayerGlyphCachePadding(), (Vector2i{4, 2}));
 }
 
@@ -1280,7 +1314,9 @@ void AbstractThemeTest::apply() {
     struct Interface: UserInterface {
         explicit Interface(NoCreateT): UserInterface{NoCreate} {}
     } ui{NoCreate};
-    ui.setSize({200, 300});
+    /* Window size deliberately weird as it shouldn't get passed anywhere into
+       the theme */
+    ui.setSize({100.0f, 150.0f}, {189.0f, 337.0f}, {200, 300});
     if(data.dataLayerPresent)
         ui.setDataLayerInstance(Containers::pointer<DataLayer>(ui.createLayer()));
     if(data.backgroundLayerPresent)
@@ -1305,6 +1341,9 @@ void AbstractThemeTest::apply() {
         ui.setGenericLayouterInstance(Containers::pointer<GenericLayouter>(ui.createLayouter()));
     if(data.nodeAnimatorPresent)
         ui.setNodeAnimatorInstance(Containers::pointer<NodeAnimator>(ui.createAnimator()));
+
+    /* Capture correct function name */
+    CORRADE_VERIFY(true);
 
     Int applyCalled = 0;
     struct Theme: AbstractTheme {
@@ -1334,7 +1373,11 @@ void AbstractThemeTest::apply() {
         UnsignedInt doTextLayerEditingStyleCount() const override { return 7; }
         UnsignedInt doTextLayerDynamicStyleCount() const override { return 9; }
         PixelFormat doTextLayerGlyphCacheFormat() const override { return PixelFormat::R16F; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override { return {16, 24, 2}; }
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{100.0f, 150.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{200, 300}));
+            return {16, 24, 2};
+        }
         Vector2i doTextLayerGlyphCachePadding() const override { return {3, 1}; }
         UnsignedInt doLayoutLayerStyleCount() const override { return 13; }
         bool doApply(UserInterface&, ThemeFeatures features, PluginManager::Manager<Text::AbstractFont>* fontManager) const override {
@@ -1828,7 +1871,7 @@ void AbstractThemeTest::applyTextLayerDifferentStyleCount() {
         UnsignedInt doTextLayerEditingStyleUniformCount() const override { return _editingStyleUniformCount; }
         UnsignedInt doTextLayerEditingStyleCount() const override { return _editingStyleCount; }
         UnsignedInt doTextLayerDynamicStyleCount() const override { return _dynamicStyleCount; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override { return {16, 16, 1}; }
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2&, const Vector2i&) const override { return {16, 16, 1}; }
         bool doApply(UserInterface& ui, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override {
             CORRADE_FAIL_IF(
                 ui.textLayer().shared().styleCount() != _styleCount ||
@@ -1907,7 +1950,7 @@ void AbstractThemeTest::applyTextLayerDifferentGlyphCache() {
         ThemeFeatures doFeatures() const override { return ThemeFeature::TextLayer; }
         UnsignedInt doTextLayerStyleCount() const override { return 1; }
         PixelFormat doTextLayerGlyphCacheFormat() const override { return _format; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override { return _size; }
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2&, const Vector2i&) const override { return _size; }
         Vector2i doTextLayerGlyphCachePadding() const override { return _padding; }
         bool doApply(UserInterface& ui, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override {
             CORRADE_FAIL_IF(
@@ -1992,7 +2035,7 @@ void AbstractThemeTest::applyTextLayerNoFontManager() {
 
     struct: AbstractTheme {
         ThemeFeatures doFeatures() const override { return ThemeFeature::TextLayer; }
-        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures) const override { return {16, 16, 1}; }
+        Vector3i doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2&, const Vector2i&) const override { return {16, 16, 1}; }
         UnsignedInt doTextLayerStyleCount() const override { return 1; }
         bool doApply(UserInterface&, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override {
             CORRADE_FAIL("This shouldn't get called.");

@@ -116,7 +116,7 @@ class MAGNUM_UI_EXPORT DarkTheme: public AbstractTheme {
         MAGNUM_UI_LOCAL UnsignedInt doTextLayerDynamicStyleCount() const override;
         MAGNUM_UI_LOCAL UnsignedInt doTextLayerEditingStyleUniformCount() const override;
         MAGNUM_UI_LOCAL UnsignedInt doTextLayerEditingStyleCount() const override;
-        MAGNUM_UI_LOCAL Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features) const override;
+        MAGNUM_UI_LOCAL Vector3i doTextLayerGlyphCacheSize(ThemeFeatures features, const Vector2& uiSize, const Vector2i& framebufferSize) const override;
         MAGNUM_UI_LOCAL UnsignedInt doLayoutLayerStyleCount() const override;
 
         MAGNUM_UI_LOCAL bool doApply(UserInterface& ui, ThemeFeatures features, PluginManager::Manager<Text::AbstractFont>* fontManager) const override;

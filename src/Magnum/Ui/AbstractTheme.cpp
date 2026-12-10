@@ -309,17 +309,19 @@ PixelFormat AbstractTheme::doTextLayerGlyphCacheFormat() const {
     return PixelFormat::R8Unorm;
 }
 
-Vector3i AbstractTheme::textLayerGlyphCacheSize(ThemeFeatures features) const {
+Vector3i AbstractTheme::textLayerGlyphCacheSize(const ThemeFeatures features, const Vector2& uiSize, const Vector2i& framebufferSize) const {
     CORRADE_ASSERT(this->features() >= ThemeFeature::TextLayer,
         "Ui::AbstractTheme::textLayerGlyphCacheSize(): feature not supported", {});
     CORRADE_ASSERT(features >= ThemeFeature::TextLayer,
         "Ui::AbstractTheme::textLayerGlyphCacheSize(): expected a superset of" << ThemeFeature::TextLayer << "but got" << features, {});
     CORRADE_ASSERT(features <= this->features(),
         "Ui::AbstractTheme::textLayerGlyphCacheSize():" << features << "not a subset of supported" << this->features(), {});
-    return Math::max(doTextLayerGlyphCacheSize(features), _textLayerGlyphCacheSize);
+    CORRADE_ASSERT(uiSize.product() && framebufferSize.product(),
+        "Ui::AbstractTheme::textLayerGlyphCacheSize(): expected non-zero sizes but got" << uiSize << "and" << framebufferSize, {});
+    return Math::max(doTextLayerGlyphCacheSize(features, uiSize, framebufferSize), _textLayerGlyphCacheSize);
 }
 
-Vector3i AbstractTheme::doTextLayerGlyphCacheSize(ThemeFeatures) const {
+Vector3i AbstractTheme::doTextLayerGlyphCacheSize(ThemeFeatures, const Vector2&, const Vector2i&) const {
     CORRADE_ASSERT_UNREACHABLE("Ui::AbstractTheme::textLayerGlyphCacheSize(): feature advertised but not implemented", {});
 }
 
@@ -409,7 +411,7 @@ bool AbstractTheme::apply(UserInterface& ui, const ThemeFeatures features, Plugi
             "Ui::AbstractTheme::apply(): theme wants" << textLayerStyleUniformCount() << "uniforms," << textLayerStyleCount() << "styles," << textLayerEditingStyleUniformCount() << "editing uniforms," << textLayerEditingStyleCount() << "editing styles and at least" << textLayerDynamicStyleCount() << "dynamic styles but the text layer has" << shared.styleUniformCount() << Debug::nospace << "," << shared.styleCount() << Debug::nospace << "," << shared.editingStyleUniformCount() << Debug::nospace << "," << shared.editingStyleCount() << "and" << shared.dynamicStyleCount(), {});
 
         const Text::AbstractGlyphCache& cache = shared.glyphCache();
-        const Vector3i cacheSize = textLayerGlyphCacheSize(features);
+        const Vector3i cacheSize = textLayerGlyphCacheSize(features, ui.size(), ui.framebufferSize());
         CORRADE_ASSERT(
             cache.format() == textLayerGlyphCacheFormat() &&
             (cache.size() >= cacheSize).all() &&
