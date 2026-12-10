@@ -70,6 +70,8 @@ struct AbstractThemeTest: TestSuite::Tester {
     void backgroundLayerFlags();
     void backgroundLayerFlagsInvalid();
 
+    void backgroundLayerBlurRadiusZeroSizes();
+
     void baseLayer();
     void baseLayerNotSupported();
     void baseLayerNotImplemented();
@@ -306,6 +308,8 @@ AbstractThemeTest::AbstractThemeTest() {
               &AbstractThemeTest::backgroundLayerFlags,
               &AbstractThemeTest::backgroundLayerFlagsInvalid,
 
+              &AbstractThemeTest::backgroundLayerBlurRadiusZeroSizes,
+
               &AbstractThemeTest::baseLayer,
               &AbstractThemeTest::baseLayerNotSupported,
               &AbstractThemeTest::baseLayerNotImplemented,
@@ -426,14 +430,18 @@ void AbstractThemeTest::backgroundLayer() {
         UnsignedInt doBackgroundLayerStyleUniformCount() const override { return 3; }
         UnsignedInt doBackgroundLayerStyleCount() const override { return 5; }
         UnsignedInt doBackgroundLayerDynamicStyleCount() const override { return 11; }
-        UnsignedInt doBackgroundLayerBlurRadius() const override { return 7; }
+        UnsignedInt doBackgroundLayerBlurRadius(const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{5.0f, 6.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{7, 8}));
+            return 7;
+        }
         Float doBackgroundLayerBlurCutoff() const override { return 0.5f; }
         bool doApply(UserInterface&, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override { return {}; }
     } theme;
     CORRADE_COMPARE(theme.backgroundLayerStyleUniformCount(), 3);
     CORRADE_COMPARE(theme.backgroundLayerStyleCount(), 5);
     CORRADE_COMPARE(theme.backgroundLayerDynamicStyleCount(), 11);
-    CORRADE_COMPARE(theme.backgroundLayerBlurRadius(), 7);
+    CORRADE_COMPARE(theme.backgroundLayerBlurRadius({5.0f, 6.0f}, {7, 8}), 7);
     CORRADE_COMPARE(theme.backgroundLayerBlurCutoff(), 0.5f);
 }
 
@@ -461,7 +469,7 @@ void AbstractThemeTest::backgroundLayerNotSupported() {
             CORRADE_FAIL("This shouldn't get called.");
             return {};
         }
-        UnsignedInt doBackgroundLayerBlurRadius() const override {
+        UnsignedInt doBackgroundLayerBlurRadius(const Vector2&, const Vector2i&) const override {
             CORRADE_FAIL("This shouldn't get called.");
             return {};
         }
@@ -483,7 +491,7 @@ void AbstractThemeTest::backgroundLayerNotSupported() {
     theme.setBackgroundLayerDynamicStyleCount({});
     theme.backgroundLayerFlags();
     theme.setBackgroundLayerFlags({}, {});
-    theme.backgroundLayerBlurRadius();
+    theme.backgroundLayerBlurRadius({1.0f, 1.0f}, {1, 1});
     theme.backgroundLayerBlurCutoff();
     CORRADE_COMPARE_AS(out,
         "Ui::AbstractTheme::backgroundLayerStyleUniformCount(): feature not supported\n"
@@ -539,7 +547,9 @@ void AbstractThemeTest::backgroundLayerNotImplementedDefaults() {
        above */
     CORRADE_COMPARE(theme.backgroundLayerStyleUniformCount(), 17);
     CORRADE_COMPARE(theme.backgroundLayerFlags(), BaseLayerSharedFlags{});
-    CORRADE_COMPARE(theme.backgroundLayerBlurRadius(), 4);
+    /* The sizes don't have any effect on the defaults */
+    CORRADE_COMPARE(theme.backgroundLayerBlurRadius({1.0f, 1.0f}, {1, 1}), 4);
+    CORRADE_COMPARE(theme.backgroundLayerBlurRadius({1.0f, 1.0f}, {987, 654}), 4);
     CORRADE_COMPARE(theme.backgroundLayerBlurCutoff(), 0.5f/255.0f);
 }
 
@@ -661,6 +671,30 @@ void AbstractThemeTest::backgroundLayerFlagsInvalid() {
         "Ui::AbstractTheme::backgroundLayerFlags(): implementation returned disallowed Ui::BaseLayerSharedFlag::Textured|Ui::BaseLayerSharedFlag::SubdividedQuads\n"
         "Ui::AbstractTheme::setBackgroundLayerFlags(): Ui::BaseLayerSharedFlag::Textured|Ui::BaseLayerSharedFlag::BackgroundBlur|Ui::BaseLayerSharedFlag::NoOutline isn't allowed to be added\n"
         "Ui::AbstractTheme::setBackgroundLayerFlags(): Ui::BaseLayerSharedFlag::Textured|Ui::BaseLayerSharedFlag::SubdividedQuads isn't allowed to be cleared\n",
+        TestSuite::Compare::String);
+}
+
+void AbstractThemeTest::backgroundLayerBlurRadiusZeroSizes() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    struct: AbstractTheme {
+        ThemeFeatures doFeatures() const override {
+            return ThemeFeature::BackgroundLayer;
+        }
+        bool doApply(UserInterface&, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override { return {}; }
+    } theme;
+
+    Containers::String out;
+    Error redirectError{&out};
+    theme.backgroundLayerBlurRadius({0.0f, 2.0f}, {3, 4});
+    theme.backgroundLayerBlurRadius({1.0f, 0.0f}, {3, 4});
+    theme.backgroundLayerBlurRadius({1.0f, 2.0f}, {0, 4});
+    theme.backgroundLayerBlurRadius({1.0f, 2.0f}, {3, 0});
+    CORRADE_COMPARE_AS(out,
+        "Ui::AbstractTheme::backgroundLayerBlurRadius(): expected non-zero sizes but got Vector(0, 2) and Vector(3, 4)\n"
+        "Ui::AbstractTheme::backgroundLayerBlurRadius(): expected non-zero sizes but got Vector(1, 0) and Vector(3, 4)\n"
+        "Ui::AbstractTheme::backgroundLayerBlurRadius(): expected non-zero sizes but got Vector(1, 2) and Vector(0, 4)\n"
+        "Ui::AbstractTheme::backgroundLayerBlurRadius(): expected non-zero sizes but got Vector(1, 2) and Vector(3, 0)\n",
         TestSuite::Compare::String);
 }
 
@@ -1362,7 +1396,11 @@ void AbstractThemeTest::apply() {
         UnsignedInt doBackgroundLayerStyleUniformCount() const override { return 17; }
         UnsignedInt doBackgroundLayerStyleCount() const override { return 19; }
         UnsignedInt doBackgroundLayerDynamicStyleCount() const override { return 23; }
-        UnsignedInt doBackgroundLayerBlurRadius() const override { return 8; }
+        UnsignedInt doBackgroundLayerBlurRadius(const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{100.0f, 150.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{200, 300}));
+            return 8;
+        }
         Float doBackgroundLayerBlurCutoff() const override { return 0.5f; }
         UnsignedInt doBaseLayerStyleUniformCount() const override { return 3; }
         UnsignedInt doBaseLayerStyleCount() const override { return 5; }

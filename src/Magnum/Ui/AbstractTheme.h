@@ -328,14 +328,15 @@ class MAGNUM_UI_EXPORT AbstractTheme {
         /**
          * @brief Background blur radius
          *
-         * Expects that @ref ThemeFeature::BackgroundLayer is supported. The
-         * returned value is passed to background layer's
+         * Expects that @ref ThemeFeature::BackgroundLayer is supported and
+         * that @p uiSize and @p framebufferSize are non-zero. The returned
+         * value is passed to background layer's
          * @ref BaseLayer::Shared::Configuration::setBackgroundBlurRadius() by
          * @ref UserInterfaceGL::setTheme() and has an effect only if
          * @ref BaseLayerSharedFlag::BackgroundBlur is present in
          * @ref backgroundLayerFlags().
          */
-        UnsignedInt backgroundLayerBlurRadius() const;
+        UnsignedInt backgroundLayerBlurRadius(const Vector2& uiSize, const Vector2i& framebufferSize) const;
 
         /**
          * @brief Background blur sampling cutoff
@@ -694,13 +695,17 @@ class MAGNUM_UI_EXPORT AbstractTheme {
          * @brief Implementation for @ref backgroundLayerBlurRadius()
          *
          * Guaranteed to be called only if @ref doFeatures() contains
-         * @ref ThemeFeature::BackgroundLayer. Default implementation returns
-         * @cpp 4 @ce, consistent with @ref BaseLayer::Shared::Configuration
+         * @ref ThemeFeature::BackgroundLayer. The @p uiSize and
+         * @p framebufferSize receives @ref AbstractUserInterface::size() and
+         * @relativeref{AbstractUserInterface,framebufferSize()} and can be
+         * used for appropriately scaling the radius for HiDPI screens. Default
+         * implementation returns @cpp 4 @ce independently of the sizes,
+         * consistent with @ref BaseLayer::Shared::Configuration
          * defaults. The call to @ref BaseLayer::setBackgroundBlurPassCount(),
          * if needed, can be done from within the @ref doApply()
          * implementation.
          */
-        virtual UnsignedInt doBackgroundLayerBlurRadius() const;
+        virtual UnsignedInt doBackgroundLayerBlurRadius(const Vector2& uiSize, const Vector2i& framebufferSize) const;
 
         /**
          * @brief Implementation for @ref backgroundLayerBlurCutoff()

@@ -156,13 +156,15 @@ AbstractTheme& AbstractTheme::setBackgroundLayerFlags(const BaseLayerSharedFlags
     return *this;
 }
 
-UnsignedInt AbstractTheme::backgroundLayerBlurRadius() const {
+UnsignedInt AbstractTheme::backgroundLayerBlurRadius(const Vector2& uiSize, const Vector2i& framebufferSize) const {
     CORRADE_ASSERT(features() >= ThemeFeature::BackgroundLayer,
         "Ui::AbstractTheme::backgroundLayerBlurRadius(): feature not supported", {});
-    return doBackgroundLayerBlurRadius();
+    CORRADE_ASSERT(uiSize.product() && framebufferSize.product(),
+        "Ui::AbstractTheme::backgroundLayerBlurRadius(): expected non-zero sizes but got" << uiSize << "and" << framebufferSize, {});
+    return doBackgroundLayerBlurRadius(uiSize, framebufferSize);
 }
 
-UnsignedInt AbstractTheme::doBackgroundLayerBlurRadius() const {
+UnsignedInt AbstractTheme::doBackgroundLayerBlurRadius(const Vector2&, const Vector2i&) const {
     return 4;
 }
 

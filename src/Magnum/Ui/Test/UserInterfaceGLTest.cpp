@@ -838,7 +838,11 @@ void UserInterfaceGLTest::setTheme() {
         UnsignedInt doBackgroundLayerStyleUniformCount() const override { return 19; }
         UnsignedInt doBackgroundLayerStyleCount() const override { return 17; }
         UnsignedInt doBackgroundLayerDynamicStyleCount() const override { return 23; }
-        UnsignedInt doBackgroundLayerBlurRadius() const override { return 2; }
+        UnsignedInt doBackgroundLayerBlurRadius(const Vector2& uiSize, const Vector2i& framebufferSize) const override {
+            CORRADE_COMPARE(uiSize, (Vector2{100.0f, 150.0f}));
+            CORRADE_COMPARE(framebufferSize, (Vector2i{200, 300}));
+            return 2;
+        }
         Float doBackgroundLayerBlurCutoff() const override { return 0.5f; }
         BaseLayerSharedFlags doBaseLayerFlags() const override {
             return BaseLayerSharedFlag::NoRoundedCorners;

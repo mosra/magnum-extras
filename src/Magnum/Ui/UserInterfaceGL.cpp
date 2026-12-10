@@ -159,7 +159,7 @@ bool UserInterfaceGL::trySetTheme(const AbstractTheme& theme, const ThemeFeature
                                              theme.backgroundLayerStyleCount()}
                 .setDynamicStyleCount(theme.backgroundLayerDynamicStyleCount())
                 .addFlags(theme.backgroundLayerFlags())
-                .setBackgroundBlurRadius(theme.backgroundLayerBlurRadius(), theme.backgroundLayerBlurCutoff())};
+                .setBackgroundBlurRadius(theme.backgroundLayerBlurRadius(size(), framebufferSize()), theme.backgroundLayerBlurCutoff())};
         backgroundLayer.emplace(createLayer(), state.backgroundLayerShared);
     }
 
