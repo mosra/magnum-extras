@@ -136,6 +136,12 @@ const struct {
             button.setText(counter % 2 ? "Bye" : "Hello!");
             return button.node();
         }},
+    {"setter removing an icon",
+        [](UserInterface& ui, Int style, Flags, Int counter) {
+            Button button{NonOwned, Anchor{ui, {}, {64, 36}}, Icon::Yes, counter % 2 ? "Bye" : "Hello!", ButtonStyle(style)};
+            button.setIcon(Icon::None);
+            return button.node();
+        }},
     {"setStyle()",
         [](UserInterface& ui, Int style, Flags, Int counter) {
             Button button{NonOwned, Anchor{ui, {}, {64, 36}}, counter % 2 ? "Bye" : "Hello!", ButtonStyle(style == 0 ? 1 : 0)};
@@ -182,6 +188,12 @@ const struct {
         [](UserInterface& ui, Int style, Flags, Int counter) {
             Button button{NonOwned, Anchor{ui, {}, {48, 36}}, Icon::None, ButtonStyle(style)};
             button.setIcon(counter % 2 ? Icon::Yes : Icon::No);
+            return button.node();
+        }},
+    {"setter removing a text",
+        [](UserInterface& ui, Int style, Flags, Int counter) {
+            Button button{NonOwned, Anchor{ui, {}, {48, 36}}, counter % 2 ? Icon::Yes : Icon::No, "Hello", ButtonStyle(style)};
+            button.setText("");
             return button.node();
         }},
     {"setStyle()",
