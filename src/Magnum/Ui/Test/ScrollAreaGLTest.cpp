@@ -105,7 +105,7 @@ void ScrollAreaGLTest::x() {
            rectangle; add it as the first so below the data layer */
         BaseLayer& contentsRectLayer = ui.setLayerInstance(Containers::pointer<BaseLayerGL>(ui.createLayer(ui.dataLayer()), ScrollAreaGLTest::instance().contentsRectLayerShared));
 
-        ScrollArea scroll{Anchor{ui, {}, {60, 40}}, ScrollAreaFlag::OnlyX};
+        ScrollArea scroll{NonOwned, Anchor{ui, {}, {60, 40}}, ScrollAreaFlag::OnlyX};
         contentsRectLayer.create(0, scroll.contentsNode());
         if(style == 0 || style == 1)
             ui.setNodeSizeX(scroll.contentsNode(), 90);
@@ -118,9 +118,7 @@ void ScrollAreaGLTest::x() {
             ui.update(); /* Scrolling works only after an initial layout */
             scroll.scrollToPercentageX(100.0f);
         }
-        NodeHandle out = scroll.scrollbarThumbXNode();
-        scroll.release();
-        return out;
+        return scroll.scrollbarThumbXNode();
     },
         themeData, "scrollarea-x.png",
         Flag::Hovered|Flag::Pressed|Flag::Disabled,
@@ -141,7 +139,7 @@ void ScrollAreaGLTest::y() {
 
         BaseLayer& contentsRectLayer = ui.setLayerInstance(Containers::pointer<BaseLayerGL>(ui.createLayer(ui.dataLayer()), ScrollAreaGLTest::instance().contentsRectLayerShared));
 
-        ScrollArea scroll{Anchor{ui, {}, {40, 60}}, ScrollAreaFlag::OnlyY};
+        ScrollArea scroll{NonOwned, Anchor{ui, {}, {40, 60}}, ScrollAreaFlag::OnlyY};
         contentsRectLayer.create(0, scroll.contentsNode());
         if(style == 0 || style == 1)
             ui.setNodeSizeY(scroll.contentsNode(), 90);
@@ -154,9 +152,7 @@ void ScrollAreaGLTest::y() {
             ui.update();
             scroll.scrollToPercentageY(100.0f);
         }
-        NodeHandle out = scroll.scrollbarThumbYNode();
-        scroll.release();
-        return out;
+        return scroll.scrollbarThumbYNode();
     },
         themeData, "scrollarea-y.png",
         Flag::Hovered|Flag::Pressed|Flag::Disabled,
@@ -191,7 +187,7 @@ void ScrollAreaGLTest::xy() {
 
         BaseLayer& contentsRectLayer = ui.setLayerInstance(Containers::pointer<BaseLayerGL>(ui.createLayer(ui.dataLayer()), ScrollAreaGLTest::instance().contentsRectLayerShared));
 
-        ScrollArea scroll{Anchor{ui, {}, {80, 80}}};
+        ScrollArea scroll{NonOwned, Anchor{ui, {}, {80, 80}}};
         contentsRectLayer.create(0, scroll.contentsNode());
         if(style == 0 || style == 1 || style == 2 || style == 3)
             ui.setNodeSize(scroll.contentsNode(), {120, 120});
@@ -214,7 +210,6 @@ void ScrollAreaGLTest::xy() {
         else if(style == 2 || style == 3 || style == 6 || style == 7 || style == 9)
             out = scroll.scrollbarThumbYNode();
         else CORRADE_INTERNAL_ASSERT_UNREACHABLE();
-        scroll.release();
         return out;
     },
         themeData, "scrollarea-xy.png",
