@@ -69,6 +69,12 @@ Panel::Panel(NonOwnedT, const Anchor anchor, const PanelStyle style): Panel{anch
     makeNonOwned();
 }
 
+Anchor Panel::contents() const {
+    /* Yes, it's currently the panel node itself. But this makes the usage
+       consistent with the ScrollArea and other APIs. */
+    return {ui(), node()};
+}
+
 Panel& Panel::setStyle(const PanelStyle style) {
     return setStyleInternal(style);
 }
@@ -98,12 +104,6 @@ template<class ...Args> Panel& Panel::setStyleInternal(const PanelStyle style, A
 
     _style = style;
     return *this;
-}
-
-Anchor Panel::contents() const {
-    /* Yes, it's currently the panel node itself. But this makes the usage
-       consistent with the ScrollArea and other APIs. */
-    return {ui(), node()};
 }
 
 DataHandle Panel::backgroundData() const {

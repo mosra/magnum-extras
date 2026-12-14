@@ -124,6 +124,13 @@ class MAGNUM_UI_EXPORT ScrollArea: public Widget {
         explicit ScrollArea(NoCreateT): Widget{NoCreate}, _viewNode{}, _contentsNode{}, _scrollbarXNode{}, _scrollbarThumbXNode{}, _scrollbarYNode{}, _scrollbarThumbYNode{}, _scrollXStorage{}, _scrollYStorage{} {}
 
         /**
+         * @brief Contents
+         *
+         * Use the returned anchor to put widgets inside the scroll area.
+         */
+        Anchor contents() const;
+
+        /**
          * @brief Flags
          *
          * Note that unlike with other widgets it's not possible to change the
@@ -173,13 +180,6 @@ class MAGNUM_UI_EXPORT ScrollArea: public Widget {
          * @ref scrollToPercentageY() with components of @p percentage.
          */
         ScrollArea& scrollToPercentage(const Vector2& percentage);
-
-        /**
-         * @brief Contents
-         *
-         * Use the returned anchor to put widgets inside the scroll area.
-         */
-        Anchor contents() const;
 
         /**
          * @brief View node

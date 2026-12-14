@@ -80,6 +80,13 @@ class MAGNUM_UI_EXPORT Panel: public Widget {
         /** @copydoc AbstractWidget::AbstractWidget(NoCreateT) */
         explicit Panel(NoCreateT): Widget{NoCreate}, _style{}, _backgroundData{} {}
 
+        /**
+         * @brief Contents
+         *
+         * Use the returned anchor to put widgets inside the panel.
+         */
+        Anchor contents() const;
+
         /** @brief Style */
         PanelStyle style() const { return _style; }
 
@@ -98,13 +105,6 @@ class MAGNUM_UI_EXPORT Panel: public Widget {
          * @ref style() getter is however updated immediately always.
          */
         Panel& setStyle(PanelStyle style, Nanoseconds time);
-
-        /**
-         * @brief Contents
-         *
-         * Use the returned anchor to put widgets inside the panel.
-         */
-        Anchor contents() const;
 
         /**
          * @brief Background data or @ref DataHandle::Null
