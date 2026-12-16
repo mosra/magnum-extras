@@ -223,6 +223,8 @@ struct WidgetTester: TestSuite::Tester {
 
     private:
         LayerHandle _nodeOffsetSizeQueryLayer = LayerHandle::Null;
+
+        void verifyEmpty();
 };
 
 WidgetTester::WidgetTester() {
@@ -261,8 +263,7 @@ WidgetTester::~WidgetTester() {
     teardownNoCreate();
 }
 
-void WidgetTester::setup() {
-    CORRADE_INTERNAL_ASSERT(!ui.isHandleValid(root));
+void WidgetTester::verifyEmpty() {
     CORRADE_INTERNAL_ASSERT(ui.nodeUsedCount() == 0);
     CORRADE_INTERNAL_ASSERT(customDataLayer->storageUsedCount() == 0);
     CORRADE_INTERNAL_ASSERT(customDataLayer->usedCount() == 0);
@@ -274,6 +275,11 @@ void WidgetTester::setup() {
     CORRADE_INTERNAL_ASSERT(ui.layoutLayer().usedCount() == 0);
     CORRADE_INTERNAL_ASSERT(ui.snapLayouter().usedCount() == 0);
     CORRADE_INTERNAL_ASSERT(ui.genericLayouter().usedCount() == 0);
+}
+
+void WidgetTester::setup() {
+    CORRADE_INTERNAL_ASSERT(!ui.isHandleValid(root));
+    verifyEmpty();
     root = Anchor{ui, {}, ui.size()};
 }
 
@@ -286,17 +292,7 @@ void WidgetTester::teardown() {
        ui.dataLayer().storageUsedCount())
         ui.update();
     CORRADE_INTERNAL_ASSERT(!ui.isHandleValid(root));
-    CORRADE_INTERNAL_ASSERT(ui.nodeUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(customDataLayer->storageUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(customDataLayer->usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.dataLayer().storageUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.dataLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.baseLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.textLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.eventLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.layoutLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.snapLayouter().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.genericLayouter().usedCount() == 0);
+    verifyEmpty();
     /* Reset back to invalid to avoid accidents. Again yeah, I know, this is
        abusing a construction path that shouldn't be used. */
     root = Widget{NoCreate};
@@ -304,17 +300,7 @@ void WidgetTester::teardown() {
 
 void WidgetTester::setupNoCreate() {
     CORRADE_INTERNAL_ASSERT(!ui.isHandleValid(root));
-    CORRADE_INTERNAL_ASSERT(ui.nodeUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(customDataLayer->storageUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(customDataLayer->usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.dataLayer().storageUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.dataLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.baseLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.textLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.eventLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.layoutLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.snapLayouter().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.genericLayouter().usedCount() == 0);
+    verifyEmpty();
     /* Set to invalid to prevent the node from being used by accident. Again
        again yeah, I know. */
     root = Widget{NoCreate};
@@ -322,17 +308,7 @@ void WidgetTester::setupNoCreate() {
 
 void WidgetTester::teardownNoCreate() {
     CORRADE_INTERNAL_ASSERT(!ui.isHandleValid(root));
-    CORRADE_INTERNAL_ASSERT(ui.nodeUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(customDataLayer->storageUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(customDataLayer->usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.dataLayer().storageUsedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.dataLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.baseLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.textLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.eventLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.layoutLayer().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.snapLayouter().usedCount() == 0);
-    CORRADE_INTERNAL_ASSERT(ui.genericLayouter().usedCount() == 0);
+    verifyEmpty();
 }
 
 struct NodeOffsetSizeQueryLayer: AbstractLayer {
