@@ -1434,7 +1434,7 @@ int main(int argc, char** argv) {
                         printColor(uniform.topColor),
                         uniform.cornerRadius.x()));
                 /* No other variants right now */
-                else CORRADE_INTERNAL_ASSERT_UNREACHABLE(); /* LCOV_EXCL_LINE */
+                else CORRADE_ASSERT_UNREACHABLE(__FILE__ ":" CORRADE_LINE_STRING ": unhandled base layer corner radius combination for style" << name, {}); /* LCOV_EXCL_LINE */
 
             /* Outline */
             } else {
@@ -1770,7 +1770,7 @@ int main(int argc, char** argv) {
                         style.margin.x(),
                         style.margin.y()));
                 /* No other variants right now */
-                else CORRADE_INTERNAL_ASSERT_UNREACHABLE(); /* LCOV_EXCL_LINE */
+                else CORRADE_ASSERT_UNREACHABLE(__FILE__ ":" CORRADE_LINE_STRING ": unhandled horizontal/vertical layout combination for style" << name, {}); /* LCOV_EXCL_LINE */
 
             /* Padding / margin on all four sides */
             } else {
@@ -1788,7 +1788,7 @@ int main(int argc, char** argv) {
                         style.margin.z(),
                         style.margin.w()));
                 /* No other variants right now */
-                else CORRADE_INTERNAL_ASSERT_UNREACHABLE(); /* LCOV_EXCL_LINE */
+                else CORRADE_ASSERT_UNREACHABLE(__FILE__ ":" CORRADE_LINE_STRING ": unhandled layout combination for style" << name, {}); /* LCOV_EXCL_LINE */
             }
         }
 
