@@ -703,7 +703,7 @@ void ScrollAreaTest::construct() {
     CORRADE_VERIFY(ui.dataLayer().isHandleValid(scroll.scrollXStorage()));
     CORRADE_VERIFY(ui.dataLayer().isHandleValid(scroll.scrollYStorage()));
 
-    /* Can only verify that the data & layouts were created, they're not
+    /* Can only verify that the other data & layouts were created, they're not
        saved */
     CORRADE_COMPARE(ui.dataLayer().usedCount(), 2);
     /* One for each scrollbar and thumb */

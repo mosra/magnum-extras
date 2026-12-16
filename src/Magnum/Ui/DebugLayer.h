@@ -658,7 +658,7 @@ class MAGNUM_UI_EXPORT DebugLayer: public AbstractLayer {
         DebugLayer& addFlags(DebugLayerFlags flags);
 
         /**
-         * @brief Clear flags
+         * @brief Clear behavior flags
          * @return Reference to self (for method chaining)
          *
          * Calls @ref setFlags() with the existing flags ANDed with the inverse

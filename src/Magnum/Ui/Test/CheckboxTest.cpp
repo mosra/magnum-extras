@@ -170,7 +170,7 @@ void CheckboxTest::construct() {
     ui.update();
     CORRADE_VERIFY(!ui.dataLayer().isDirty(checkbox.dataBindingData()));
 
-    /* Can only verify that the ither data were created, they're not saved */
+    /* Can only verify that the other data were created, they're not saved */
     CORRADE_COMPARE(ui.layoutLayer().usedCount(), 1);
     CORRADE_COMPARE(ui.eventLayer().usedCount(), 1);
 
@@ -234,7 +234,7 @@ void CheckboxTest::constructTextProperties() {
     ui.update();
     CORRADE_VERIFY(!ui.dataLayer().isDirty(checkbox.dataBindingData()));
 
-    /* Can only verify that the ither data were created, they're not saved */
+    /* Can only verify that the other data were created, they're not saved */
     CORRADE_COMPARE(ui.layoutLayer().usedCount(), 1);
     CORRADE_COMPARE(ui.eventLayer().usedCount(), 1);
 
@@ -298,7 +298,7 @@ void CheckboxTest::constructStorageQuery() {
     ui.update();
     CORRADE_VERIFY(!(data.customDataLayer ? *customDataLayer : ui.dataLayer()).isDirty(checkbox.dataBindingData()));
 
-    /* Can only verify that the ither data were created, they're not saved. No
+    /* Can only verify that the other data were created, they're not saved. No
        event handlers are used if the query isn't toggleable. */
     CORRADE_COMPARE(ui.layoutLayer().usedCount(), 1);
     CORRADE_COMPARE(ui.eventLayer().usedCount(),
@@ -396,7 +396,7 @@ void CheckboxTest::constructStorageQueryTextProperties() {
     /* Multiplied by 6 because of the Braille script */
     CORRADE_COMPARE(ui.textLayer().glyphCount(checkbox.textData()), 6*7);
 
-    /* Can only verify that the ither data were created, they're not saved. No
+    /* Can only verify that the other data were created, they're not saved. No
        event handlers are used if the query isn't toggleable. */
     CORRADE_COMPARE(ui.layoutLayer().usedCount(), 1);
     CORRADE_COMPARE(ui.eventLayer().usedCount(),
@@ -425,7 +425,7 @@ void CheckboxTest::constructStorageQueryTextPropertiesNonOwned() {
     /* Multiplied by 6 because of the Braille script */
     CORRADE_COMPARE(ui.textLayer().glyphCount(checkbox.textData()), 6*7);
 
-    /* Can only verify that the ither data were created, they're not saved. No
+    /* Can only verify that the other data were created, they're not saved. No
        event handlers are used if the query isn't toggleable. */
     CORRADE_COMPARE(ui.layoutLayer().usedCount(), 1);
     CORRADE_COMPARE(ui.eventLayer().usedCount(),

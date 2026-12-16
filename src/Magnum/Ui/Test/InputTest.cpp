@@ -560,7 +560,7 @@ template<class T> void InputTest::constructStorageQuery() {
     ui.update();
     CORRADE_COMPARE(input.text(), "133742");
 
-    /* Can only verify that the data were created, they're not saved */
+    /* Can only verify that the other data were created, they're not saved */
     CORRADE_COMPARE(ui.layoutLayer().usedCount(), 1);
     /* One for blur, one for scroll if increment/decrement is supported */
     CORRADE_COMPARE(ui.eventLayer().usedCount(),

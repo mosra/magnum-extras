@@ -185,6 +185,7 @@ class MAGNUM_UI_EXPORT AbstractSnapLayout {
          *
          * Calls @ref SnapLayouter::setFlags() internally, see its
          * documentation for more information.
+         * @see @ref addFlags(), @ref clearFlags()
          */
         AbstractSnapLayout& setFlags(SnapLayoutFlags flags);
 

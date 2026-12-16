@@ -819,7 +819,7 @@ class MAGNUM_UI_EXPORT SnapLayouter: public AbstractLayouter {
         /**
          * @brief Clear layout flags assuming it belongs to this layouter
          *
-         * Like @ref addFlags(LayoutHandle, SnapLayoutFlags) but without
+         * Like @ref clearFlags(LayoutHandle, SnapLayoutFlags) but without
          * checking that @p handle indeed belongs to this layouter. See its
          * documentation for more information.
          * @see @ref isHandleValid(LayouterDataHandle) const,
