@@ -284,6 +284,7 @@ void WidgetTester::setup() {
 }
 
 void WidgetTester::teardown() {
+    CORRADE_INTERNAL_ASSERT(ui.isHandleValid(root));
     ui.removeNode(root);
     ui.clean();
     /* Unreferenced storages are removed in update(), not clean() */
@@ -291,7 +292,6 @@ void WidgetTester::teardown() {
     if(customDataLayer->storageUsedCount() ||
        ui.dataLayer().storageUsedCount())
         ui.update();
-    CORRADE_INTERNAL_ASSERT(!ui.isHandleValid(root));
     verifyEmpty();
     /* Reset back to invalid to avoid accidents. Again yeah, I know, this is
        abusing a construction path that shouldn't be used. */
