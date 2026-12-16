@@ -517,6 +517,7 @@ void CheckboxTest::constructStorageQueryInvalid() {
 void CheckboxTest::constructNoCreate() {
     Checkbox checkbox{NoCreate};
     CORRADE_COMPARE(checkbox.node(), NodeHandle::Null);
+    CORRADE_COMPARE(checkbox.style(), CheckboxStyle::Checkbox);
     CORRADE_COMPARE(checkbox.backgroundData(), DataHandle::Null);
     CORRADE_COMPARE(checkbox.checkboxData(), DataHandle::Null);
     CORRADE_COMPARE(checkbox.textData(), DataHandle::Null);

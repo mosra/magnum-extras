@@ -822,6 +822,10 @@ void InputTest::constructNoCreate() {
     PasswordInput inputPassword{NoCreate};
     CORRADE_COMPARE(input.node(), NodeHandle::Null);
     CORRADE_COMPARE(inputPassword.node(), NodeHandle::Null);
+    CORRADE_VERIFY(!input.hasDataBinding());
+    CORRADE_VERIFY(!inputPassword.hasDataBinding());
+    CORRADE_COMPARE(input.style(), InputStyle::Default);
+    CORRADE_COMPARE(inputPassword.style(), InputStyle::Default);
     CORRADE_COMPARE(input.backgroundData(), DataHandle::Null);
     CORRADE_COMPARE(inputPassword.backgroundData(), DataHandle::Null);
     CORRADE_COMPARE(input.textData(), DataHandle::Null);

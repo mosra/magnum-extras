@@ -677,8 +677,10 @@ template<class T, class Formatter> void LabelTest::constructStorageQueryFormatte
 
 void LabelTest::constructNoCreate() {
     Label label{NoCreate};
-    CORRADE_VERIFY(!label.hasDataBinding());
     CORRADE_COMPARE(label.node(), NodeHandle::Null);
+    CORRADE_VERIFY(!label.hasDataBinding());
+    CORRADE_COMPARE(label.style(), LabelStyle::Default);
+    CORRADE_COMPARE(label.icon(), Icon::None);
     CORRADE_COMPARE(label.textData(), DataHandle::Null);
     CORRADE_COMPARE(label.layoutData(), DataHandle::Null);
     CORRADE_COMPARE(label.dataBindingData(), DataHandle::Null);

@@ -135,6 +135,7 @@ void PanelTest::constructNonOwned() {
 
 void PanelTest::constructNoCreate() {
     Panel panel{NoCreate};
+    CORRADE_COMPARE(panel.style(), PanelStyle::Default);
     CORRADE_COMPARE(panel.node(), NodeHandle::Null);
     CORRADE_COMPARE(panel.backgroundData(), DataHandle::Null);
 }

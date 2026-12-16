@@ -724,6 +724,8 @@ void ButtonTest::constructIconTextTextPropertiesStateless() {
 void ButtonTest::constructNoCreate() {
     Button button{NoCreate};
     CORRADE_COMPARE(button.node(), NodeHandle::Null);
+    CORRADE_COMPARE(button.style(), ButtonStyle::Default);
+    CORRADE_COMPARE(button.icon(), Icon::None);
     CORRADE_COMPARE(button.backgroundData(), DataHandle::Null);
     CORRADE_COMPARE(button.iconData(), DataHandle::Null);
     CORRADE_COMPARE(button.textData(), DataHandle::Null);
