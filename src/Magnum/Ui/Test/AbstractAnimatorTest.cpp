@@ -101,6 +101,7 @@ struct AbstractAnimatorTest: TestSuite::Tester {
     void createDataAttachmentInvalidFeatures();
     void removeInvalid();
     void properties();
+    void propertiesFlags();
     void propertiesStateFactor();
     void propertiesInvalidHandle();
     void propertiesInvalid();
@@ -156,6 +157,17 @@ const struct {
     {"", {}},
     {"NodeAttachment", AnimatorFeature::NodeAttachment},
     {"DataAttachment", AnimatorFeature::DataAttachment},
+};
+
+const struct {
+    const char* name;
+    bool animatorDataHandleOverload;
+    bool timeOverload;
+} PropertiesFlagsData[]{
+    {"", false, false},
+    {"AnimatorDataHandle overloads", true, false},
+    {"time overloads", false, true},
+    {"time AnimatorDataHandle overloads", true, true},
 };
 
 const struct {
@@ -832,6 +844,9 @@ AbstractAnimatorTest::AbstractAnimatorTest() {
               &AbstractAnimatorTest::createDataAttachmentInvalidFeatures,
               &AbstractAnimatorTest::removeInvalid,
               &AbstractAnimatorTest::properties});
+
+    addInstancedTests({&AbstractAnimatorTest::propertiesFlags},
+        Containers::arraySize(PropertiesFlagsData));
 
     addInstancedTests({&AbstractAnimatorTest::propertiesStateFactor},
         Containers::arraySize(PropertiesStateFactorData));
@@ -2163,48 +2178,74 @@ void AbstractAnimatorTest::properties() {
     animator.setRepeatCount(handle, 777);
     CORRADE_COMPARE(animator.repeatCount(handle), 777);
 
-    animator.setFlags(handle, AnimationFlag::KeepOncePlayed|AnimationFlags{0x20});
-    CORRADE_COMPARE(animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x20});
-
-    animator.addFlags(handle, AnimationFlags{0xe0});
-    CORRADE_COMPARE(animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0xe0});
-
-    animator.clearFlags(handle, AnimationFlags{0xb0});
-    CORRADE_COMPARE(animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x40});
-
     /* Using also the AnimatorDataHandle overload */
     animator.setRepeatCount(animationHandleData(handle), 444);
     CORRADE_COMPARE(animator.repeatCount(animationHandleData(handle)), 444);
+}
 
-    animator.setFlags(animationHandleData(handle), AnimationFlags{0x08});
-    CORRADE_COMPARE(animator.flags(animationHandleData(handle)), AnimationFlags{0x08});
+void AbstractAnimatorTest::propertiesFlags() {
+    auto&& data = PropertiesFlagsData[testCaseInstanceId()];
+    setTestCaseDescription(data.name);
 
-    animator.addFlags(animationHandleData(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0xe0});
-    CORRADE_COMPARE(animator.flags(animationHandleData(handle)), AnimationFlag::KeepOncePlayed|AnimationFlags{0xe8});
+    struct: AbstractAnimator {
+        using AbstractAnimator::AbstractAnimator;
+        using AbstractAnimator::create;
 
-    animator.clearFlags(animationHandleData(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0xb0});
-    CORRADE_COMPARE(animator.flags(animationHandleData(handle)), AnimationFlags{0x48});
+        AnimatorFeatures doFeatures() const override { return {}; }
+    } animator{animatorHandle(0, 1)};
 
-    /* The time-taking flag overloads should behave the same as above. Their
-       side effects are tested in toggleFlagsAtTime(). */
-    animator.setFlags(handle, AnimationFlag::KeepOncePlayed|AnimationFlags{0x20}, 0_nsec);
-    CORRADE_COMPARE(animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x20});
+    /* So it doesn't always pick the first one */
+    animator.create(7_nsec, 1_nsec);
+    AnimationHandle handle = animator.create(12_nsec, 13_nsec);
+    animator.setFlags(handle, AnimationFlags{0x80});
+    CORRADE_COMPARE(animator.flags(handle), AnimationFlags{0x80});
 
-    animator.addFlags(handle, AnimationFlags{0xe0}, 0_nsec);
-    CORRADE_COMPARE(animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0xe0});
+    /* The flags should be replaced, not preserving anything */
+    if(data.animatorDataHandleOverload) {
+        if(data.timeOverload)
+            animator.setFlags(animationHandleData(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x20}, 0_nsec);
+        else
+            animator.setFlags(animationHandleData(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x20});
+    } else {
+        if(data.timeOverload)
+            animator.setFlags(handle, AnimationFlag::KeepOncePlayed|AnimationFlags{0x20}, 0_nsec);
+        else
+            animator.setFlags(handle, AnimationFlag::KeepOncePlayed|AnimationFlags{0x20});
+    }
+    CORRADE_COMPARE(data.animatorDataHandleOverload ? animator.flags(animationHandleData(handle)) : animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x20});
 
-    animator.clearFlags(handle, AnimationFlags{0xb0}, 0_nsec);
-    CORRADE_COMPARE(animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x40});
+    /* The flag that's already set shouldn't be toggled, and the flags that
+       aren't specified should be preserved */
+    if(data.animatorDataHandleOverload) {
+        if(data.timeOverload)
+            animator.addFlags(animationHandleData(handle), AnimationFlags{0xe0}|AnimationFlag::KeepOncePlayed, 0_nsec);
+        else
+            animator.addFlags(animationHandleData(handle), AnimationFlags{0xe0}|AnimationFlag::KeepOncePlayed);
+    } else {
+        if(data.timeOverload)
+            animator.addFlags(handle, AnimationFlags{0xe0}|AnimationFlag::KeepOncePlayed, 0_nsec);
+        else
+            animator.addFlags(handle, AnimationFlags{0xe0}|AnimationFlag::KeepOncePlayed);
+    }
+    CORRADE_COMPARE(data.animatorDataHandleOverload ? animator.flags(animationHandleData(handle)) : animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0xe0});
 
-    /* The AnimatorDataHandle overload of time-taking flags */
-    animator.setFlags(animationHandleData(handle), AnimationFlags{0x08}, 0_nsec);
-    CORRADE_COMPARE(animator.flags(animationHandleData(handle)), AnimationFlags{0x08});
+    /* The flag that isn't set shouldn't be toggled, and the flags that aren't
+       specified should be preserved */
+    if(data.animatorDataHandleOverload) {
+        if(data.timeOverload)
+            animator.clearFlags(animationHandleData(handle), AnimationFlags{0xb0}|AnimationFlag::ReverseEveryOther, 0_nsec);
+        else
+            animator.clearFlags(animationHandleData(handle), AnimationFlags{0xb0}|AnimationFlag::ReverseEveryOther);
+    } else {
+        if(data.timeOverload)
+            animator.clearFlags(handle, AnimationFlags{0xb0}|AnimationFlag::ReverseEveryOther, 0_nsec);
+        else
+            animator.clearFlags(handle, AnimationFlags{0xb0}|AnimationFlag::ReverseEveryOther);
+    }
+    CORRADE_COMPARE(data.animatorDataHandleOverload ? animator.flags(animationHandleData(handle)) : animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x40});
 
-    animator.addFlags(animationHandleData(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0xe0}, 0_nsec);
-    CORRADE_COMPARE(animator.flags(animationHandleData(handle)), AnimationFlag::KeepOncePlayed|AnimationFlags{0xe8});
-
-    animator.clearFlags(animationHandleData(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0xb0}, 0_nsec);
-    CORRADE_COMPARE(animator.flags(animationHandleData(handle)), AnimationFlags{0x48});
+    /* Side effects of the time-taking overloads are tested in
+       toggleFlagsAtTime() */
 }
 
 void AbstractAnimatorTest::propertiesStateFactor() {
