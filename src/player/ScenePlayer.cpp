@@ -2010,17 +2010,11 @@ void ScenePlayer::pointerPressEvent(PointerEvent& event) {
             #endif
 
         /* Show either global or object-specific widgets */
-        if(selectedId < _data->objects.size()) {
-            _ui.clearNodeFlags(_objectInfo, Ui::NodeFlag::Hidden);
-            _ui.clearNodeFlags(_cycleMeshVisualization, Ui::NodeFlag::Hidden);
-            _ui.addNodeFlags(_modelInfo, Ui::NodeFlag::Hidden);
-            _ui.addNodeFlags(_toggleObjectVisualization, Ui::NodeFlag::Hidden);
-        } else {
-            _ui.addNodeFlags(_objectInfo, Ui::NodeFlag::Hidden);
-            _ui.addNodeFlags(_cycleMeshVisualization, Ui::NodeFlag::Hidden);
-            _ui.clearNodeFlags(_modelInfo, Ui::NodeFlag::Hidden);
-            _ui.clearNodeFlags(_toggleObjectVisualization, Ui::NodeFlag::Hidden);
-        }
+        const bool local = selectedId < _data->objects.size();
+        _ui.setNodeFlags(_objectInfo, Ui::NodeFlag::Hidden, !local);
+        _ui.setNodeFlags(_cycleMeshVisualization, Ui::NodeFlag::Hidden, !local);
+        _ui.setNodeFlags(_modelInfo, Ui::NodeFlag::Hidden, local);
+        _ui.setNodeFlags(_toggleObjectVisualization, Ui::NodeFlag::Hidden, local);
 
         /* If nothing is selected, the global info is shown */
         if(selectedId >= _data->objects.size()) {

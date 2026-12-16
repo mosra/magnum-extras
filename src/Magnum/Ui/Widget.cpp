@@ -70,8 +70,7 @@ bool AbstractWidget::isHidden() const {
 }
 
 AbstractWidget& AbstractWidget::setHidden(const bool hidden) {
-    hidden ? _ui->addNodeFlags(_node, NodeFlag::Hidden) :
-             _ui->clearNodeFlags(_node, NodeFlag::Hidden);
+    _ui->setNodeFlags(_node, NodeFlag::Hidden, hidden);
     return *this;
 }
 
@@ -80,8 +79,7 @@ bool AbstractWidget::isDisabled() const {
 }
 
 AbstractWidget& AbstractWidget::setDisabled(const bool disabled) {
-    disabled ? _ui->addNodeFlags(_node, NodeFlag::Disabled) :
-               _ui->clearNodeFlags(_node, NodeFlag::Disabled);
+    _ui->setNodeFlags(_node, NodeFlag::Disabled, disabled);
     return *this;
 }
 
