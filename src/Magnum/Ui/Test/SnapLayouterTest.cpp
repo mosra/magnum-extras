@@ -1254,6 +1254,14 @@ const struct {
 
 const struct {
     const char* name;
+    bool layouterDataHandleOverload;
+} FlagsData[]{
+    {"", false},
+    {"LayouterDataHandle overload", true},
+};
+
+const struct {
+    const char* name;
     bool recycledLayouts, shuffledChildLayouts, removedLayouts;
 } LayoutDataOrderData[]{
     {"",
@@ -1911,10 +1919,12 @@ SnapLayouterTest::SnapLayouterTest() {
 
     addTests({&SnapLayouterTest::addRemoveHandleRecycle,
               &SnapLayouterTest::addInvalid,
-              &SnapLayouterTest::removeInvalid,
+              &SnapLayouterTest::removeInvalid});
 
-              &SnapLayouterTest::flags,
-              &SnapLayouterTest::flagsInvalid,
+    addInstancedTests({&SnapLayouterTest::flags},
+        Containers::arraySize(FlagsData));
+
+    addTests({&SnapLayouterTest::flagsInvalid,
 
               &SnapLayouterTest::snap,
               &SnapLayouterTest::snapInvalid,
@@ -3741,6 +3751,9 @@ void SnapLayouterTest::invalidExplicitSnap() {
 }
 
 void SnapLayouterTest::flags() {
+    auto&& data = FlagsData[testCaseInstanceId()];
+    setTestCaseDescription(data.name);
+
     AbstractUserInterface ui{{100, 100}};
     SnapLayouter& layouter = ui.setLayouterInstance(Containers::pointer<SnapLayouter>(ui.createLayouter()));
 
@@ -3764,73 +3777,56 @@ void SnapLayouterTest::flags() {
     ui.update();
     CORRADE_COMPARE(layouter.state(), LayouterStates{});
 
-    layouter.setFlags(layout1, SnapLayoutFlags{0x30});
-    layouter.setFlags(layout2, SnapLayoutFlags{0x20});
+    /* The flags should be replaced, not preserving anything */
+    if(data.layouterDataHandleOverload) {
+        layouter.setFlags(layoutHandleData(layout1), SnapLayoutFlags{0x30});
+        layouter.setFlags(layoutHandleData(layout2), SnapLayoutFlags{0x10});
+    } else {
+        layouter.setFlags(layout1, SnapLayoutFlags{0x30});
+        layouter.setFlags(layout2, SnapLayoutFlags{0x10});
+    }
     CORRADE_VERIFY(!layouter.hasExplicitSnap(layout1));
     CORRADE_VERIFY(layouter.hasExplicitSnap(layout2));
-    CORRADE_COMPARE(layouter.flags(layout1), SnapLayoutFlags{0x30});
-    CORRADE_COMPARE(layouter.flags(layout2), SnapLayoutFlags{0x20});
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout1)) : layouter.flags(layout1), SnapLayoutFlags{0x30});
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout2)) : layouter.flags(layout2), SnapLayoutFlags{0x10});
     CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
 
     /* Reset state flags */
     ui.update();
     CORRADE_COMPARE(layouter.state(), LayouterStates{});
 
-    layouter.addFlags(layout1, SnapLayoutFlag::IgnoreOverflowY);
-    layouter.addFlags(layout2, SnapLayoutFlag::IgnoreOverflow);
+    /* The flag that's already set shouldn't be toggled, and the flags that
+       aren't specified should be preserved */
+    if(data.layouterDataHandleOverload) {
+        layouter.addFlags(layoutHandleData(layout1), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
+        layouter.addFlags(layoutHandleData(layout2), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x20});
+    } else {
+        layouter.addFlags(layout1, SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
+        layouter.addFlags(layout2, SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x20});
+    }
     CORRADE_VERIFY(!layouter.hasExplicitSnap(layout1));
     CORRADE_VERIFY(layouter.hasExplicitSnap(layout2));
-    CORRADE_COMPARE(layouter.flags(layout1), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x30});
-    CORRADE_COMPARE(layouter.flags(layout2), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x20});
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout1)) : layouter.flags(layout1), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x30});
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout2)) : layouter.flags(layout2), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x30});
     CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
 
     /* Reset state flags */
     ui.update();
     CORRADE_COMPARE(layouter.state(), LayouterStates{});
 
-    layouter.clearFlags(layout1, SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x30});
-    layouter.clearFlags(layout2, SnapLayoutFlag::PropagateMargin|SnapLayoutFlags{0x20});
+    /* The flag that isn't set shouldn't be toggled, and the flags that aren't
+       specified should be preserved */
+    if(data.layouterDataHandleOverload) {
+        layouter.clearFlags(layoutHandleData(layout1), SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x10});
+        layouter.clearFlags(layoutHandleData(layout2), SnapLayoutFlag::PropagateMargin|SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x20});
+    } else {
+        layouter.clearFlags(layout1, SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x10});
+        layouter.clearFlags(layout2, SnapLayoutFlag::PropagateMargin|SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x20});
+    }
     CORRADE_VERIFY(!layouter.hasExplicitSnap(layout1));
     CORRADE_VERIFY(layouter.hasExplicitSnap(layout2));
-    CORRADE_COMPARE(layouter.flags(layout1), SnapLayoutFlag::IgnoreOverflowY);
-    CORRADE_COMPARE(layouter.flags(layout2), SnapLayoutFlag::IgnoreOverflow);
-    CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
-
-    /* Reset state flags */
-    ui.update();
-    CORRADE_COMPARE(layouter.state(), LayouterStates{});
-
-    /* Repeat of the above, just with LayouterDataHandle overloads */
-    layouter.setFlags(layoutHandleData(layout1), SnapLayoutFlags{0x30});
-    layouter.setFlags(layoutHandleData(layout2), SnapLayoutFlags{0x20});
-    CORRADE_VERIFY(!layouter.hasExplicitSnap(layout1));
-    CORRADE_VERIFY(layouter.hasExplicitSnap(layout2));
-    CORRADE_COMPARE(layouter.flags(layoutHandleData(layout1)), SnapLayoutFlags{0x30});
-    CORRADE_COMPARE(layouter.flags(layoutHandleData(layout2)), SnapLayoutFlags{0x20});
-    CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
-
-    /* Reset state flags */
-    ui.update();
-    CORRADE_COMPARE(layouter.state(), LayouterStates{});
-
-    layouter.addFlags(layoutHandleData(layout1), SnapLayoutFlag::IgnoreOverflowY);
-    layouter.addFlags(layoutHandleData(layout2), SnapLayoutFlag::IgnoreOverflow);
-    CORRADE_VERIFY(!layouter.hasExplicitSnap(layout1));
-    CORRADE_VERIFY(layouter.hasExplicitSnap(layout2));
-    CORRADE_COMPARE(layouter.flags(layoutHandleData(layout1)), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x30});
-    CORRADE_COMPARE(layouter.flags(layoutHandleData(layout2)), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x20});
-    CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
-
-    /* Reset state flags */
-    ui.update();
-    CORRADE_COMPARE(layouter.state(), LayouterStates{});
-
-    layouter.clearFlags(layoutHandleData(layout1), SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x30});
-    layouter.clearFlags(layoutHandleData(layout2), SnapLayoutFlag::PropagateMargin|SnapLayoutFlags{0x20});
-    CORRADE_VERIFY(!layouter.hasExplicitSnap(layout1));
-    CORRADE_VERIFY(layouter.hasExplicitSnap(layout2));
-    CORRADE_COMPARE(layouter.flags(layoutHandleData(layout1)), SnapLayoutFlag::IgnoreOverflowY);
-    CORRADE_COMPARE(layouter.flags(layoutHandleData(layout2)), SnapLayoutFlag::IgnoreOverflow);
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout1)) : layouter.flags(layout1), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x20});
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout2)) : layouter.flags(layout2), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
     CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
 }
 
