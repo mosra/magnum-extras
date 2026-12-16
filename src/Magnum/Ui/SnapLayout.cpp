@@ -128,6 +128,11 @@ AbstractSnapLayout& AbstractSnapLayout::clearFlags(const SnapLayoutFlags flags) 
     return *this;
 }
 
+AbstractSnapLayout& AbstractSnapLayout::setFlags(const SnapLayoutFlags flags, const bool enabled) {
+    _layouter->setFlags(_layout, flags, enabled);
+    return *this;
+}
+
 Snaps AbstractSnapLayout::snap() const {
     return _layouter->snap(_layout);
 }

@@ -2478,6 +2478,7 @@ class MAGNUM_UI_EXPORT AbstractUserInterface {
          * @ref UserInterfaceState::NeedsNodeEventMaskUpdate to be set.
          * @see @ref isHandleValid(NodeHandle) const, @ref addNodeFlags(),
          *      @ref clearNodeFlags(),
+         *      @ref setNodeFlags(NodeHandle, NodeFlags, bool),
          *      @ref Ui-AbstractUserInterface-nodes-flags
          */
         void setNodeFlags(NodeHandle handle, NodeFlags flags);
@@ -2485,21 +2486,33 @@ class MAGNUM_UI_EXPORT AbstractUserInterface {
         /**
          * @brief Add node flags
          *
-         * Calls @ref setNodeFlags() with the existing flags ORed with
-         * @p flags. Useful for preserving previously set flags.
-         * @see @ref clearNodeFlags()
+         * Calls @ref setNodeFlags(NodeHandle, NodeFlags) with the existing
+         * flags ORed with @p flags. Useful for preserving previously set
+         * flags.
+         * @see @ref clearNodeFlags(),
+         *      @ref setNodeFlags(NodeHandle, NodeFlags, bool)
          */
         void addNodeFlags(NodeHandle handle, NodeFlags flags);
 
         /**
          * @brief Clear node flags
          *
-         * Calls @ref setNodeFlags() with the existing flags ANDed with the
-         * inverse of @p flags. Useful for removing a subset of previously set
-         * flags.
-         * @see @ref addNodeFlags()
+         * Calls @ref setNodeFlags(NodeHandle, NodeFlags) with the existing
+         * flags ANDed with the inverse of @p flags. Useful for removing a
+         * subset of previously set flags.
+         * @see @ref addNodeFlags(),
+         *      @ref setNodeFlags(NodeHandle, NodeFlags, bool)
          */
         void clearNodeFlags(NodeHandle handle, NodeFlags flags);
+
+        /**
+         * @brief Add or clear node flags
+         *
+         * Equivalent to either @ref addNodeFlags() or @ref clearNodeFlags()
+         * based on whether @p enabled is @cpp true @ce or @cpp false @ce. See
+         * @ref setNodeFlags(NodeHandle, NodeFlags) for more information.
+         */
+        void setNodeFlags(NodeHandle handle, NodeFlags flags, bool enabled);
 
         /**
          * @brief Remove a node

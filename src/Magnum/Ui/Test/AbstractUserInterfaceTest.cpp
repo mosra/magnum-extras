@@ -3852,6 +3852,16 @@ void AbstractUserInterfaceTest::nodeFlags() {
     ui.clearNodeFlags(node, NodeFlags{0xe0}|NodeFlag::Focusable);
     CORRADE_COMPARE(ui.nodeFlags(node), NodeFlag::Hidden|NodeFlag::NoEvents);
 
+    /* The flag that's already there shouldn't be toggled, and the flag that
+       isn't specified should be preserved */
+    ui.setNodeFlags(node, NodeFlag::Hidden|NodeFlag::Focusable, true);
+    CORRADE_COMPARE(ui.nodeFlags(node), NodeFlag::Hidden|NodeFlag::NoEvents|NodeFlag::Focusable);
+
+    /* The flag that isn't there shouldn't be toggled, and the flag that isn't
+       specified should be preserved */
+    ui.setNodeFlags(node, NodeFlag::Hidden|NodeFlag::Focusable, false);
+    CORRADE_COMPARE(ui.nodeFlags(node), NodeFlag::NoEvents);
+
     CORRADE_COMPARE(ui.nodeFlags(another), NodeFlags{});
 }
 
@@ -3889,6 +3899,7 @@ void AbstractUserInterfaceTest::nodeGetSetInvalid() {
     ui.setNodeFlags(NodeHandle(0x123abcde), {});
     ui.addNodeFlags(NodeHandle(0x123abcde), {});
     ui.clearNodeFlags(NodeHandle(0x123abcde), {});
+    ui.setNodeFlags(NodeHandle(0x123abcde), {}, false);
     CORRADE_COMPARE_AS(out,
         "Ui::AbstractUserInterface::nodeParent(): invalid handle Ui::NodeHandle(0xabcde, 0x123)\n"
         "Ui::AbstractUserInterface::nodeOffset(): invalid handle Ui::NodeHandle(0xabcde, 0x123)\n"
@@ -3904,7 +3915,8 @@ void AbstractUserInterfaceTest::nodeGetSetInvalid() {
         "Ui::AbstractUserInterface::setNodeOpacity(): invalid handle Ui::NodeHandle(0xabcde, 0x123)\n"
         "Ui::AbstractUserInterface::setNodeFlags(): invalid handle Ui::NodeHandle(0xabcde, 0x123)\n"
         "Ui::AbstractUserInterface::addNodeFlags(): invalid handle Ui::NodeHandle(0xabcde, 0x123)\n"
-        "Ui::AbstractUserInterface::clearNodeFlags(): invalid handle Ui::NodeHandle(0xabcde, 0x123)\n",
+        "Ui::AbstractUserInterface::clearNodeFlags(): invalid handle Ui::NodeHandle(0xabcde, 0x123)\n"
+        "Ui::AbstractUserInterface::setNodeFlags(): invalid handle Ui::NodeHandle(0xabcde, 0x123)\n",
         TestSuite::Compare::String);
 }
 

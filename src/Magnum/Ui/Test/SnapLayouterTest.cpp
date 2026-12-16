@@ -3669,6 +3669,8 @@ void SnapLayouterTest::invalidHandle() {
     layouter.addFlags(LayouterDataHandle::Null, {});
     layouter.clearFlags(LayoutHandle::Null, {});
     layouter.clearFlags(LayouterDataHandle::Null, {});
+    layouter.setFlags(LayoutHandle::Null, {}, false);
+    layouter.setFlags(LayouterDataHandle::Null, {}, false);
     layouter.snap(LayoutHandle::Null);
     layouter.snap(LayouterDataHandle::Null);
     layouter.setSnap(LayoutHandle::Null, {});
@@ -3702,6 +3704,8 @@ void SnapLayouterTest::invalidHandle() {
         "Ui::SnapLayouter::addFlags(): invalid handle Ui::LayouterDataHandle::Null\n"
         "Ui::SnapLayouter::clearFlags(): invalid handle Ui::LayoutHandle::Null\n"
         "Ui::SnapLayouter::clearFlags(): invalid handle Ui::LayouterDataHandle::Null\n"
+        "Ui::SnapLayouter::setFlags(): invalid handle Ui::LayoutHandle::Null\n"
+        "Ui::SnapLayouter::setFlags(): invalid handle Ui::LayouterDataHandle::Null\n"
         "Ui::SnapLayouter::snap(): invalid handle Ui::LayoutHandle::Null\n"
         "Ui::SnapLayouter::snap(): invalid handle Ui::LayouterDataHandle::Null\n"
         "Ui::SnapLayouter::setSnap(): invalid handle Ui::LayoutHandle::Null\n"
@@ -3828,6 +3832,44 @@ void SnapLayouterTest::flags() {
     CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout1)) : layouter.flags(layout1), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x20});
     CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout2)) : layouter.flags(layout2), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
     CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
+
+    /* Reset state flags */
+    ui.update();
+    CORRADE_COMPARE(layouter.state(), LayouterStates{});
+
+    /* The flag that's already there shouldn't be toggled, and the flag that
+       isn't specified should be preserved */
+    if(data.layouterDataHandleOverload) {
+        layouter.setFlags(layoutHandleData(layout1), SnapLayoutFlag::IgnoreOverflow, true);
+        layouter.setFlags(layoutHandleData(layout2), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x20}, true);
+    } else {
+        layouter.setFlags(layout1, SnapLayoutFlag::IgnoreOverflow, true);
+        layouter.setFlags(layout2, SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x20}, true);
+    }
+    CORRADE_VERIFY(!layouter.hasExplicitSnap(layout1));
+    CORRADE_VERIFY(layouter.hasExplicitSnap(layout2));
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout1)) : layouter.flags(layout1), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x20});
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout2)) : layouter.flags(layout2), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x30});
+    CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
+
+    /* Reset state flags */
+    ui.update();
+    CORRADE_COMPARE(layouter.state(), LayouterStates{});
+
+    /* The flag that isn't there shouldn't be toggled, and the flag that isn't
+       specified should be preserved */
+    if(data.layouterDataHandleOverload) {
+        layouter.setFlags(layoutHandleData(layout1), SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x10}, false);
+        layouter.setFlags(layoutHandleData(layout2), SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x20}, false);
+    } else {
+        layouter.setFlags(layout1, SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x10}, false);
+        layouter.setFlags(layout2, SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x20}, false);
+    }
+    CORRADE_VERIFY(!layouter.hasExplicitSnap(layout1));
+    CORRADE_VERIFY(layouter.hasExplicitSnap(layout2));
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout1)) : layouter.flags(layout1), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x20});
+    CORRADE_COMPARE(data.layouterDataHandleOverload ? layouter.flags(layoutHandleData(layout2)) : layouter.flags(layout2), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
+    CORRADE_COMPARE(layouter.state(), LayouterState::NeedsUpdate);
 }
 
 void SnapLayouterTest::flagsInvalid() {
@@ -3890,6 +3932,14 @@ void SnapLayouterTest::flagsInvalid() {
     layouter.clearFlags(layoutHandleData(layout), SnapLayoutFlags{0x80}|SnapLayoutFlag::IgnoreOverflow);
     layouter.clearFlags(layout, SnapLayoutFlags{0x40}|SnapLayoutFlag::IgnoreOverflowX);
     layouter.clearFlags(layoutHandleData(layout), SnapLayoutFlags{0x40}|SnapLayoutFlag::IgnoreOverflowX);
+
+    /* To verify that these delegate to addFlags() / clearFlags() resulting in
+       the same message as above. For other cases below only addFlags() /
+       clearFlags() is tested. */
+    layouter.setFlags(layout, SnapLayoutFlags{0x40}|SnapLayoutFlag::IgnoreOverflow, true);
+    layouter.setFlags(layoutHandleData(layout), SnapLayoutFlags{0x40}|SnapLayoutFlag::IgnoreOverflow, true);
+    layouter.setFlags(layout, SnapLayoutFlags{0x80}|SnapLayoutFlag::IgnoreOverflow, false);
+    layouter.setFlags(layoutHandleData(layout), SnapLayoutFlags{0x80}|SnapLayoutFlag::IgnoreOverflow, false);
 
     /* Combining IgnoreOverflow and PropagateMargin in same axes, all possible
        conflicting combinations */
@@ -3972,6 +4022,11 @@ void SnapLayouterTest::flagsInvalid() {
         "Ui::SnapLayouter::clearFlags(): invalid flags Ui::SnapLayoutFlag::IgnoreOverflow|Ui::SnapLayoutFlag(0x80)\n"
         "Ui::SnapLayouter::clearFlags(): invalid flags Ui::SnapLayoutFlag::IgnoreOverflowX|Ui::SnapLayoutFlag(0x40)\n"
         "Ui::SnapLayouter::clearFlags(): invalid flags Ui::SnapLayoutFlag::IgnoreOverflowX|Ui::SnapLayoutFlag(0x40)\n"
+
+        "Ui::SnapLayouter::addFlags(): invalid flags Ui::SnapLayoutFlag::IgnoreOverflow|Ui::SnapLayoutFlag(0x40)\n"
+        "Ui::SnapLayouter::addFlags(): invalid flags Ui::SnapLayoutFlag::IgnoreOverflow|Ui::SnapLayoutFlag(0x40)\n"
+        "Ui::SnapLayouter::clearFlags(): invalid flags Ui::SnapLayoutFlag::IgnoreOverflow|Ui::SnapLayoutFlag(0x80)\n"
+        "Ui::SnapLayouter::clearFlags(): invalid flags Ui::SnapLayoutFlag::IgnoreOverflow|Ui::SnapLayoutFlag(0x80)\n"
 
         "Ui::SnapLayouter::add(): Ui::SnapLayoutFlag::IgnoreOverflowX and Ui::SnapLayoutFlag::PropagateMarginX are mutually exclusive\n"
         "Ui::SnapLayouter::add(): Ui::SnapLayoutFlag::IgnoreOverflowX and Ui::SnapLayoutFlag::PropagateMargin are mutually exclusive\n"

@@ -718,6 +718,18 @@ template<class T> void SnapLayoutTest::flags() {
     layout.clearFlags(SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x20});
     CORRADE_COMPARE(layout.flags(), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
     CORRADE_COMPARE(layouter.flags(layout), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
+
+    /* The flag that's already there shouldn't be toggled, and the flag that
+       isn't specified should be preserved */
+    layout.setFlags(SnapLayoutFlag::IgnoreOverflow, true);
+    CORRADE_COMPARE(layout.flags(), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x10});
+    CORRADE_COMPARE(layouter.flags(layout), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x10});
+
+    /* The flag that isn't there shouldn't be toggled, and the flag that isn't
+       specified should be preserved */
+    layout.setFlags(SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x20}, false);
+    CORRADE_COMPARE(layout.flags(), SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x10});
+    CORRADE_COMPARE(layouter.flags(layout), SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x10});
 }
 
 template<class T> void SnapLayoutTest::snap() {

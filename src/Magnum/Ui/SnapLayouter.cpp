@@ -566,6 +566,24 @@ void SnapLayouter::clearFlags(const LayouterDataHandle handle, const SnapLayoutF
     clearFlagsInternal(layouterDataHandleId(handle), flags);
 }
 
+void SnapLayouter::setFlags(const LayoutHandle handle, const SnapLayoutFlags flags, const bool enabled) {
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::SnapLayouter::setFlags(): invalid handle" << handle, );
+    const UnsignedInt id = layoutHandleId(handle);
+    enabled ?
+        addFlagsInternal(id, flags) :
+        clearFlagsInternal(id, flags);
+}
+
+void SnapLayouter::setFlags(const LayouterDataHandle handle, const SnapLayoutFlags flags, const bool enabled) {
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::SnapLayouter::setFlags(): invalid handle" << handle, );
+    const UnsignedInt id = layouterDataHandleId(handle);
+    enabled ?
+        addFlagsInternal(id, flags) :
+        clearFlagsInternal(id, flags);
+}
+
 void SnapLayouter::clearFlagsInternal(const UnsignedInt id, const SnapLayoutFlags flags) {
     CORRADE_ASSERT(!(flags & ~SnapLayoutFlagMask),
         "Ui::SnapLayouter::clearFlags(): invalid flags" << flags, );

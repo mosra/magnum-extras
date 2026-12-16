@@ -238,6 +238,12 @@ DebugLayer& DebugLayer::clearFlags(const DebugLayerFlags flags) {
     return setFlags(_state->flags & ~flags);
 }
 
+DebugLayer& DebugLayer::setFlags(const DebugLayerFlags flags, const bool enabled) {
+    return setFlags(enabled ?
+        _state->flags | flags :
+        _state->flags & ~flags);
+}
+
 Containers::StringView DebugLayer::nodeName(const NodeHandle handle) const {
     /* If we're not part of a UI, there's no way to track nodes and so all
        nodes would be left at an empty name. Consider that an error. */

@@ -1267,6 +1267,18 @@ void DebugLayerTest::flags() {
     layer.clearFlags(DebugLayerFlag::ColorAlways|DebugLayerFlag::NodeInspect);
     CORRADE_COMPARE(layer.flags(), DebugLayerFlags{0x80}|DebugLayerFlag::ColorOff);
     CORRADE_COMPARE(layer.state(), LayerStates{});
+
+    /* The flag that's already there shouldn't be toggled, and the flag that
+       isn't specified should be preserved */
+    layer.setFlags(DebugLayerFlag::ColorAlways|DebugLayerFlag::ColorOff, true);
+    CORRADE_COMPARE(layer.flags(), DebugLayerFlags{0x80}|DebugLayerFlag::ColorAlways|DebugLayerFlag::ColorOff);
+    CORRADE_COMPARE(layer.state(), LayerStates{});
+
+    /* The flag that isn't there shouldn't be toggled, and the flag that isn't
+       specified should be preserved */
+    layer.setFlags(DebugLayerFlag::NodeInspect|DebugLayerFlag::ColorOff, false);
+    CORRADE_COMPARE(layer.flags(), DebugLayerFlags{0x80}|DebugLayerFlag::ColorAlways);
+    CORRADE_COMPARE(layer.state(), LayerStates{});
 }
 
 void DebugLayerTest::flagsInvalid() {
@@ -1281,17 +1293,23 @@ void DebugLayerTest::flagsInvalid() {
     layerNoNodes.setFlags({});
     layerOnlyNodesLayers.setFlags({});
     layerNoNodes.clearFlags(DebugLayerFlag::NodeInspect);
+    layerNoNodes.setFlags(DebugLayerFlag::NodeInspect, false);
     layerOnlyNodesLayers.clearFlags(DebugLayerFlag::NodeInspectSkipNoData);
+    layerOnlyNodesLayers.setFlags(DebugLayerFlag::NodeInspectSkipNoData, false);
 
     Containers::String out;
     Error redirectError{&out};
     layerNoNodes.setFlags(DebugLayerFlag::NodeInspect);
     layerNoNodes.addFlags(DebugLayerFlag::NodeInspect);
+    layerNoNodes.setFlags(DebugLayerFlag::NodeInspect, true);
     layerOnlyNodesLayers.setFlags(DebugLayerFlag::NodeInspectSkipNoData);
     layerOnlyNodesLayers.addFlags(DebugLayerFlag::NodeInspectSkipNoData);
+    layerOnlyNodesLayers.setFlags(DebugLayerFlag::NodeInspectSkipNoData, true);
     CORRADE_COMPARE_AS(out,
         "Ui::DebugLayer::setFlags(): Ui::DebugLayerSource::Nodes has to be enabled for Ui::DebugLayerFlag::NodeInspect\n"
         "Ui::DebugLayer::setFlags(): Ui::DebugLayerSource::Nodes has to be enabled for Ui::DebugLayerFlag::NodeInspect\n"
+        "Ui::DebugLayer::setFlags(): Ui::DebugLayerSource::Nodes has to be enabled for Ui::DebugLayerFlag::NodeInspect\n"
+        "Ui::DebugLayer::setFlags(): Ui::DebugLayerSource::NodeData has to be enabled for Ui::DebugLayerFlag::NodeInspectSkipNoData\n"
         "Ui::DebugLayer::setFlags(): Ui::DebugLayerSource::NodeData has to be enabled for Ui::DebugLayerFlag::NodeInspectSkipNoData\n"
         "Ui::DebugLayer::setFlags(): Ui::DebugLayerSource::NodeData has to be enabled for Ui::DebugLayerFlag::NodeInspectSkipNoData\n",
         TestSuite::Compare::String);

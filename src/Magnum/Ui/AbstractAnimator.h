@@ -713,7 +713,8 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * calling this function doesn't cause @ref AnimatorState::NeedsAdvance
          * to be set.
          * @see @ref isHandleValid(AnimationHandle) const, @ref addFlags(),
-         *      @ref clearFlags()
+         *      @ref clearFlags(),
+         *      @ref setFlags(AnimationHandle, AnimationFlags, bool)
          */
         void setFlags(AnimationHandle handle, AnimationFlags flags);
 
@@ -735,7 +736,8 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * set flags. See also @ref addFlags(AnimatorDataHandle, AnimationFlags)
          * which is a simpler operation if the animation is already known to
          * belong to this animator.
-         * @see @ref clearFlags()
+         * @see @ref clearFlags(),
+         *      @ref setFlags(AnimationHandle, AnimationFlags, bool)
          */
         void addFlags(AnimationHandle handle, AnimationFlags flags);
 
@@ -758,7 +760,8 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * @ref clearFlags(AnimatorDataHandle, AnimationFlags) which is a
          * simpler operation if the animation is already known to belong to
          * this animator.
-         * @see @ref addFlags()
+         * @see @ref addFlags(),
+         *      @ref setFlags(AnimationHandle, AnimationFlags, bool)
          */
         void clearFlags(AnimationHandle handle, AnimationFlags flags);
 
@@ -771,6 +774,26 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * @see @ref animationHandleData()
          */
         void clearFlags(AnimatorDataHandle handle, AnimationFlags flags);
+
+        /**
+         * @brief Add or clear animation flags
+         *
+         * Equivalent to either @ref addFlags(AnimationHandle, AnimationFlags)
+         * or @ref clearFlags(AnimationHandle, AnimationFlags) based on whether
+         * @p enabled is @cpp true @ce or @cpp false @ce. See
+         * @ref setFlags(AnimationHandle, AnimationFlags) for more information.
+         */
+        void setFlags(AnimationHandle handle, AnimationFlags flags, bool enabled);
+
+        /**
+         * @brief Add or clear animation flags assuming it belongs to this animator
+         *
+         * Like @ref setFlags(AnimationHandle, AnimationFlags, bool) but
+         * without checking that @p handle indeed belongs to this animator. See
+         * its documentation for more information.
+         * @see @ref animationHandleData()
+         */
+        void setFlags(AnimatorDataHandle handle, AnimationFlags flags, bool enabled);
 
         /**
          * @brief Time at which an animation is started
@@ -1333,7 +1356,8 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * to be set.
          * @see @ref isHandleValid(AnimationHandle) const,
          *      @ref addFlags(AnimationHandle, AnimationFlags, Nanoseconds),
-         *      @ref clearFlags(AnimationHandle, AnimationFlags, Nanoseconds)
+         *      @ref clearFlags(AnimationHandle, AnimationFlags, Nanoseconds),
+         *      @ref setFlags(AnimationHandle, AnimationFlags, bool, Nanoseconds)
          */
         void setFlags(AnimationHandle handle, AnimationFlags flags, Nanoseconds time);
 
@@ -1356,7 +1380,8 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * @ref addFlags(AnimatorDataHandle, AnimationFlags, Nanoseconds) which
          * is a simpler operation if the animation is already known to belong
          * to this animator.
-         * @see @ref clearFlags(AnimationHandle, AnimationFlags, Nanoseconds)
+         * @see @ref clearFlags(AnimationHandle, AnimationFlags, Nanoseconds),
+         *      @ref setFlags(AnimationHandle, AnimationFlags, bool, Nanoseconds)
          */
         void addFlags(AnimationHandle handle, AnimationFlags flags, Nanoseconds time);
 
@@ -1379,7 +1404,8 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * @ref clearFlags(AnimatorDataHandle, AnimationFlags, Nanoseconds)
          * which is a simpler operation if the animation is already known to
          * belong to this animator.
-         * @see @ref addFlags(AnimationHandle, AnimationFlags, Nanoseconds)
+         * @see @ref addFlags(AnimationHandle, AnimationFlags, Nanoseconds),
+         *      @ref setFlags(AnimationHandle, AnimationFlags, bool, Nanoseconds)
          */
         void clearFlags(AnimationHandle handle, AnimationFlags flags, Nanoseconds time);
 
@@ -1392,6 +1418,27 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * @see @ref animationHandleData()
          */
         void clearFlags(AnimatorDataHandle handle, AnimationFlags flags, Nanoseconds time);
+
+        /**
+         * @brief Add or clear animation flags at given time
+         *
+         * Equivalent to either @ref addFlags(AnimationHandle, AnimationFlags, Nanoseconds)
+         * or @ref clearFlags(AnimationHandle, AnimationFlags, Nanoseconds)
+         * based on whether @p enabled is @cpp true @ce or @cpp false @ce. See
+         * @ref setFlags(AnimationHandle, AnimationFlags, Nanoseconds) for more
+         * information.
+         */
+        void setFlags(AnimationHandle handle, AnimationFlags flags, bool enabled, Nanoseconds time);
+
+        /**
+         * @brief Add or clear animation flags at given time assuming it belongs to this animator
+         *
+         * Like @ref setFlags(AnimationHandle, AnimationFlags, bool, Nanoseconds)
+         * but without checking that @p handle indeed belongs to this animator.
+         * See its documentation for more information.
+         * @see @ref animationHandleData()
+         */
+        void setFlags(AnimatorDataHandle handle, AnimationFlags flags, bool enabled, Nanoseconds time);
 
         /**
          * @brief Generation counters for all animations

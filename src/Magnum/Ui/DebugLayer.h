@@ -643,7 +643,8 @@ class MAGNUM_UI_EXPORT DebugLayer: public AbstractLayer {
          * called with an empty string. Additionally, if the layer is
          * instantiated as @ref DebugLayerGL, it causes
          * @ref LayerState::NeedsDataUpdate to be set.
-         * @see @ref addFlags(), @ref clearFlags()
+         * @see @ref addFlags(), @ref clearFlags(),
+         *      @ref setFlags(DebugLayerFlags, bool)
          */
         DebugLayer& setFlags(DebugLayerFlags flags);
 
@@ -651,9 +652,9 @@ class MAGNUM_UI_EXPORT DebugLayer: public AbstractLayer {
          * @brief Add behavior flags
          * @return Reference to self (for method chaining)
          *
-         * Calls @ref setFlags() with the existing flags ORed with @p flags.
-         * Useful for preserving previously set flags.
-         * @see @ref clearFlags()
+         * Calls @ref setFlags(DebugLayerFlags) with the existing flags ORed
+         * with @p flags. Useful for preserving previously set flags.
+         * @see @ref clearFlags(), @ref setFlags(DebugLayerFlags, bool)
          */
         DebugLayer& addFlags(DebugLayerFlags flags);
 
@@ -661,11 +662,22 @@ class MAGNUM_UI_EXPORT DebugLayer: public AbstractLayer {
          * @brief Clear behavior flags
          * @return Reference to self (for method chaining)
          *
-         * Calls @ref setFlags() with the existing flags ANDed with the inverse
-         * of @p flags. Useful for removing a subset of previously set flags.
-         * @see @ref addFlags()
+         * Calls @ref setFlags(DebugLayerFlags) with the existing flags ANDed
+         * with the inverse of @p flags. Useful for removing a subset of
+         * previously set flags.
+         * @see @ref addFlags(), @ref setFlags(DebugLayerFlags, bool)
          */
         DebugLayer& clearFlags(DebugLayerFlags flags);
+
+        /**
+         * @brief Add or clear behavior flags
+         * @return Reference to self (for method chaining)
+         *
+         * Equivalent to either @ref addFlags() or @ref clearFlags() based on
+         * whether @p enabled is @cpp true @ce or @cpp false @ce. See
+         * @ref setFlags(DebugLayerFlags) for more information.
+         */
+        DebugLayer& setFlags(DebugLayerFlags flags, bool enabled);
 
         /**
          * @brief Node name

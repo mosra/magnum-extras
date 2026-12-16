@@ -772,7 +772,8 @@ class MAGNUM_UI_EXPORT SnapLayouter: public AbstractLayouter {
          * Calling this function causes @ref LayouterState::NeedsUpdate to be
          * set.
          * @see @ref isHandleValid(LayoutHandle) const, @ref addFlags(),
-         *      @ref clearFlags()
+         *      @ref clearFlags(),
+         *      @ref setFlags(LayoutHandle, SnapLayoutFlags, bool)
          */
         void setFlags(LayoutHandle handle, SnapLayoutFlags flags);
 
@@ -790,9 +791,11 @@ class MAGNUM_UI_EXPORT SnapLayouter: public AbstractLayouter {
         /**
          * @brief Add layout flags
          *
-         * Calls @ref setFlags() with the existing flags ORed with @p flags.
-         * Useful for preserving previously set flags.
-         * @see @ref clearFlags()
+         * Calls @ref setFlags(LayoutHandle, SnapLayoutFlags) with the existing
+         * flags ORed with @p flags. Useful for preserving previously set
+         * flags.
+         * @see @ref clearFlags(),
+         *      @ref setFlags(LayoutHandle, SnapLayoutFlags, bool)
          */
         void addFlags(LayoutHandle handle, SnapLayoutFlags flags);
 
@@ -810,9 +813,11 @@ class MAGNUM_UI_EXPORT SnapLayouter: public AbstractLayouter {
         /**
          * @brief Clear layout flags
          *
-         * Calls @ref setFlags() with the existing flags ANDed with the inverse
-         * of @p flags. Useful for removing a subset of previously set flags.
-         * @see @ref addFlags()
+         * Calls @ref setFlags(LayoutHandle, SnapLayoutFlags) with the existing
+         * flags ANDed with the inverse of @p flags. Useful for removing a
+         * subset of previously set flags.
+         * @see @ref addFlags(),
+         *      @ref setFlags(LayoutHandle, SnapLayoutFlags, bool)
          */
         void clearFlags(LayoutHandle handle, SnapLayoutFlags flags);
 
@@ -826,6 +831,27 @@ class MAGNUM_UI_EXPORT SnapLayouter: public AbstractLayouter {
          *      @ref layoutHandleData()
          */
         void clearFlags(LayouterDataHandle handle, SnapLayoutFlags flags);
+
+        /**
+         * @brief Add or clear layout flags
+         *
+         * Equivalent to either @ref addFlags(LayoutHandle, SnapLayoutFlags) or
+         * @ref clearFlags(LayoutHandle, SnapLayoutFlags) based on whether
+         * @p enabled is @cpp true @ce or @cpp false @ce. See
+         * @ref setFlags(LayoutHandle, SnapLayoutFlags) for more information.
+         */
+        void setFlags(LayoutHandle handle, SnapLayoutFlags flags, bool enabled);
+
+        /**
+         * @brief Add or clear layout flags assuming it belongs to this layouter
+         *
+         * Like @ref setFlags(LayoutHandle, SnapLayoutFlags, bool) but without
+         * checking that @p handle indeed belongs to this layouter. See its
+         * documentation for more information.
+         * @see @ref isHandleValid(LayouterDataHandle) const,
+         *      @ref layoutHandleData()
+         */
+        void setFlags(LayouterDataHandle handle, SnapLayoutFlags flags, bool enabled);
 
         /**
          * @brief Snap adjustment or explicit layout snap

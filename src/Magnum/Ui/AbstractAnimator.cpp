@@ -699,6 +699,26 @@ void AbstractAnimator::clearFlags(const AnimatorDataHandle handle, const Animati
     setFlagsInternal(id, _state->animations[id].used.flags & ~flags);
 }
 
+void AbstractAnimator::setFlags(const AnimationHandle handle, const AnimationFlags flags, const bool enabled) {
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::AbstractAnimator::setFlags(): invalid handle" << handle, );
+    const UnsignedInt id = animationHandleId(handle);
+    const AnimationFlags animationFlags = _state->animations[id].used.flags;
+    setFlagsInternal(id, enabled ?
+        animationFlags | flags :
+        animationFlags & ~flags);
+}
+
+void AbstractAnimator::setFlags(const AnimatorDataHandle handle, const AnimationFlags flags, const bool enabled) {
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::AbstractAnimator::setFlags(): invalid handle" << handle, );
+    const UnsignedInt id = animatorDataHandleId(handle);
+    const AnimationFlags animationFlags = _state->animations[id].used.flags;
+    setFlagsInternal(id, enabled ?
+        animationFlags | flags :
+        animationFlags & ~flags);
+}
+
 void AbstractAnimator::setFlagsInternal(const UnsignedInt id, const AnimationFlags flags) {
     _state->animations[id].used.flags = flags;
 }
@@ -1201,6 +1221,26 @@ void AbstractAnimator::clearFlags(const AnimatorDataHandle handle, const Animati
         "Ui::AbstractAnimator::clearFlags(): invalid handle" << handle, );
     const UnsignedInt id = animatorDataHandleId(handle);
     setFlagsInternal(id, _state->animations[id].used.flags & ~flags, time);
+}
+
+void AbstractAnimator::setFlags(const AnimationHandle handle, const AnimationFlags flags, const bool enabled, const Nanoseconds time) {
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::AbstractAnimator::setFlags(): invalid handle" << handle, );
+    const UnsignedInt id = animationHandleId(handle);
+    const AnimationFlags animationFlags = _state->animations[id].used.flags;
+    setFlagsInternal(id, enabled ?
+        animationFlags | flags :
+        animationFlags & ~flags, time);
+}
+
+void AbstractAnimator::setFlags(const AnimatorDataHandle handle, const AnimationFlags flags, const bool enabled, const Nanoseconds time) {
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::AbstractAnimator::setFlags(): invalid handle" << handle, );
+    const UnsignedInt id = animatorDataHandleId(handle);
+    const AnimationFlags animationFlags = _state->animations[id].used.flags;
+    setFlagsInternal(id, enabled ?
+        animationFlags | flags :
+        animationFlags & ~flags, time);
 }
 
 void AbstractAnimator::setFlagsInternal(const UnsignedInt id, const AnimationFlags flags, const Nanoseconds time) {

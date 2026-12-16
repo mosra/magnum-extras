@@ -1946,6 +1946,9 @@ class MAGNUM_UI_EXPORT BaseLayer::Shared::Configuration {
             return setFlags(_flags & ~flags);
         }
 
+        /* No setFlags(BaseLayerSharedFlags, bool) variant here as it's not
+           deemed useful for set-and-forget configuration instances */
+
         /** @brief Background blur radius */
         UnsignedInt backgroundBlurRadius() const {
             return _backgroundBlurRadius;

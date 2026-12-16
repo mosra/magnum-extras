@@ -2244,6 +2244,36 @@ void AbstractAnimatorTest::propertiesFlags() {
     }
     CORRADE_COMPARE(data.animatorDataHandleOverload ? animator.flags(animationHandleData(handle)) : animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x40});
 
+    /* The flag that's already there shouldn't be toggled, and the flag that
+       isn't specified should be preserved */
+    if(data.animatorDataHandleOverload) {
+        if(data.timeOverload)
+            animator.setFlags(animationHandleData(handle), AnimationFlag::KeepOncePlayed|AnimationFlag::Reverse, true, 0_nsec);
+        else
+            animator.setFlags(animationHandleData(handle), AnimationFlag::KeepOncePlayed|AnimationFlag::Reverse, true);
+    } else {
+        if(data.timeOverload)
+            animator.setFlags(handle, AnimationFlag::KeepOncePlayed|AnimationFlag::Reverse, true, 0_nsec);
+        else
+            animator.setFlags(handle, AnimationFlag::KeepOncePlayed|AnimationFlag::Reverse, true);
+    }
+    CORRADE_COMPARE(data.animatorDataHandleOverload ? animator.flags(animationHandleData(handle)) : animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlag::Reverse|AnimationFlags{0x40});
+
+    /* The flag that isn't there shouldn't be toggled, and the flag that isn't
+       specified should be preserved */
+    if(data.animatorDataHandleOverload) {
+        if(data.timeOverload)
+            animator.setFlags(animationHandleData(handle), AnimationFlag::Reverse|AnimationFlag::ReverseEveryOther, false, 0_nsec);
+        else
+            animator.setFlags(animationHandleData(handle), AnimationFlag::Reverse|AnimationFlag::ReverseEveryOther, false);
+    } else {
+        if(data.timeOverload)
+            animator.setFlags(handle, AnimationFlag::Reverse|AnimationFlag::ReverseEveryOther, false, 0_nsec);
+        else
+            animator.setFlags(handle, AnimationFlag::Reverse|AnimationFlag::ReverseEveryOther, false);
+    }
+    CORRADE_COMPARE(data.animatorDataHandleOverload ? animator.flags(animationHandleData(handle)) : animator.flags(handle), AnimationFlag::KeepOncePlayed|AnimationFlags{0x40});
+
     /* Side effects of the time-taking overloads are tested in
        toggleFlagsAtTime() */
 }
@@ -2318,6 +2348,7 @@ void AbstractAnimatorTest::propertiesInvalidHandle() {
     animator.setFlags(AnimationHandle::Null, {});
     animator.addFlags(AnimationHandle::Null, {});
     animator.clearFlags(AnimationHandle::Null, {});
+    animator.setFlags(AnimationHandle::Null, {}, false);
     animator.started(AnimationHandle::Null);
     animator.paused(AnimationHandle::Null);
     animator.stopped(AnimationHandle::Null);
@@ -2335,6 +2366,7 @@ void AbstractAnimatorTest::propertiesInvalidHandle() {
     animator.setFlags(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), {});
     animator.addFlags(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), {});
     animator.clearFlags(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), {});
+    animator.setFlags(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), {}, false);
     animator.started(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)));
     animator.paused(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)));
     animator.stopped(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)));
@@ -2352,6 +2384,7 @@ void AbstractAnimatorTest::propertiesInvalidHandle() {
     animator.setFlags(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), {});
     animator.addFlags(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), {});
     animator.clearFlags(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), {});
+    animator.setFlags(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), {}, false);
     animator.started(animationHandle(AnimatorHandle::Null, animationHandleData(handle)));
     animator.paused(animationHandle(AnimatorHandle::Null, animationHandleData(handle)));
     animator.stopped(animationHandle(AnimatorHandle::Null, animationHandleData(handle)));
@@ -2369,6 +2402,7 @@ void AbstractAnimatorTest::propertiesInvalidHandle() {
     animator.setFlags(AnimatorDataHandle(0x123abcde), {});
     animator.addFlags(AnimatorDataHandle(0x123abcde), {});
     animator.clearFlags(AnimatorDataHandle(0x123abcde), {});
+    animator.setFlags(AnimatorDataHandle(0x123abcde), {}, false);
     animator.started(AnimatorDataHandle(0x123abcde));
     animator.paused(AnimatorDataHandle(0x123abcde));
     animator.stopped(AnimatorDataHandle(0x123abcde));
@@ -2386,6 +2420,7 @@ void AbstractAnimatorTest::propertiesInvalidHandle() {
         "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle::Null\n"
         "Ui::AbstractAnimator::addFlags(): invalid handle Ui::AnimationHandle::Null\n"
         "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimationHandle::Null\n"
+        "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle::Null\n"
         "Ui::AbstractAnimator::started(): invalid handle Ui::AnimationHandle::Null\n"
         "Ui::AbstractAnimator::paused(): invalid handle Ui::AnimationHandle::Null\n"
         "Ui::AbstractAnimator::stopped(): invalid handle Ui::AnimationHandle::Null\n"
@@ -2405,6 +2440,7 @@ void AbstractAnimatorTest::propertiesInvalidHandle() {
         "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
         "Ui::AbstractAnimator::addFlags(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
         "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
+        "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
         "Ui::AbstractAnimator::started(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
         "Ui::AbstractAnimator::paused(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
         "Ui::AbstractAnimator::stopped(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
@@ -2424,6 +2460,7 @@ void AbstractAnimatorTest::propertiesInvalidHandle() {
         "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
         "Ui::AbstractAnimator::addFlags(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
         "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
+        "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
         "Ui::AbstractAnimator::started(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
         "Ui::AbstractAnimator::paused(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
         "Ui::AbstractAnimator::stopped(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
@@ -2443,6 +2480,7 @@ void AbstractAnimatorTest::propertiesInvalidHandle() {
         "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
         "Ui::AbstractAnimator::addFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
         "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
+        "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
         "Ui::AbstractAnimator::started(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
         "Ui::AbstractAnimator::paused(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
         "Ui::AbstractAnimator::stopped(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
@@ -3626,10 +3664,10 @@ void AbstractAnimatorTest::toggleFlagsAtTime() {
     animator.addFlags(quarterRepeatedReverseEveryOtherOdd, AnimationFlag::Reverse, 50_nsec);
     animator.setFlags(animationHandleData(quarterPaused), AnimationFlag::Reverse, 50_nsec);
     animator.clearFlags(animationHandleData(middle), AnimationFlag::Reverse, 50_nsec);
-    animator.addFlags(scheduled, AnimationFlag::Reverse, 50_nsec);
-    animator.addFlags(stop, AnimationFlag::Reverse, 50_nsec);
+    animator.setFlags(scheduled, AnimationFlag::Reverse, true, 50_nsec);
+    animator.setFlags(animationHandleData(stop), AnimationFlag::Reverse, true, 50_nsec);
     animator.addFlags(stopped, AnimationFlag::Reverse, 50_nsec);
-    animator.clearFlags(stoppedReverse, AnimationFlag::Reverse, 50_nsec);
+    animator.setFlags(stoppedReverse, AnimationFlag::Reverse, false, 50_nsec);
     /* The animation that just started is now at the end of its play time (but
        still at the same factor 0), and thus stoppped */
     CORRADE_COMPARE(animator.started(start), 30_nsec);
@@ -3694,8 +3732,8 @@ void AbstractAnimatorTest::toggleFlagsAtTime() {
     animator.addFlags(quarter, AnimationFlag::Reverse, 50_nsec);
     animator.clearFlags(quarterPaused, AnimationFlag::Reverse, 50_nsec);
     animator.clearFlags(quarterRepeated, AnimationFlag::Reverse, 50_nsec);
-    animator.clearFlags(quarterRepeatedReverseEveryOtherEven, AnimationFlag::Reverse, 50_nsec);
-    animator.clearFlags(quarterRepeatedReverseEveryOtherOdd, AnimationFlag::Reverse, 50_nsec);
+    animator.setFlags(quarterRepeatedReverseEveryOtherEven, AnimationFlag::Reverse, false, 50_nsec);
+    animator.setFlags(animationHandleData(quarterRepeatedReverseEveryOtherOdd), AnimationFlag::Reverse, false, 50_nsec);
     animator.addFlags(middle, AnimationFlag::Reverse, 50_nsec);
     /* The originally starting animation transitioned to Stopped so it doesn't
        change anymore besides the factor flipping back to 1 */
@@ -3798,6 +3836,7 @@ void AbstractAnimatorTest::playPauseStopToggleFlagsInvalid() {
     animator.setFlags(AnimationHandle::Null, {}, 0_nsec);
     animator.addFlags(AnimationHandle::Null, {}, 0_nsec);
     animator.clearFlags(AnimationHandle::Null, {}, 0_nsec);
+    animator.setFlags(AnimationHandle::Null, {}, false, 0_nsec);
     /* Valid animator, invalid data */
     animator.play(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), 0_nsec);
     animator.resume(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), 0_nsec);
@@ -3806,6 +3845,7 @@ void AbstractAnimatorTest::playPauseStopToggleFlagsInvalid() {
     animator.setFlags(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), {}, 0_nsec);
     animator.addFlags(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), {}, 0_nsec);
     animator.clearFlags(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), {}, 0_nsec);
+    animator.setFlags(animationHandle(animator.handle(), AnimatorDataHandle(0x123abcde)), {}, false, 0_nsec);
     /* Invalid animator, valid data */
     animator.play(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), 0_nsec);
     animator.resume(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), 0_nsec);
@@ -3814,6 +3854,7 @@ void AbstractAnimatorTest::playPauseStopToggleFlagsInvalid() {
     animator.setFlags(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), {}, 0_nsec);
     animator.addFlags(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), {}, 0_nsec);
     animator.clearFlags(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), {}, 0_nsec);
+    animator.setFlags(animationHandle(AnimatorHandle::Null, animationHandleData(handle)), {}, false, 0_nsec);
     /* AnimatorDataHandle directly */
     animator.play(AnimatorDataHandle(0x123abcde), 0_nsec);
     animator.resume(AnimatorDataHandle(0x123abcde), 0_nsec);
@@ -3822,6 +3863,7 @@ void AbstractAnimatorTest::playPauseStopToggleFlagsInvalid() {
     animator.setFlags(AnimatorDataHandle(0x123abcde), {}, 0_nsec);
     animator.addFlags(AnimatorDataHandle(0x123abcde), {}, 0_nsec);
     animator.clearFlags(AnimatorDataHandle(0x123abcde), {}, 0_nsec);
+    animator.setFlags(AnimatorDataHandle(0x123abcde), {}, false, 0_nsec);
     CORRADE_COMPARE_AS(out,
         "Ui::AbstractAnimator::play(): invalid handle Ui::AnimationHandle::Null\n"
         "Ui::AbstractAnimator::resume(): invalid handle Ui::AnimationHandle::Null\n"
@@ -3830,6 +3872,7 @@ void AbstractAnimatorTest::playPauseStopToggleFlagsInvalid() {
         "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle::Null\n"
         "Ui::AbstractAnimator::addFlags(): invalid handle Ui::AnimationHandle::Null\n"
         "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimationHandle::Null\n"
+        "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle::Null\n"
 
         "Ui::AbstractAnimator::play(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
         "Ui::AbstractAnimator::resume(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
@@ -3838,6 +3881,7 @@ void AbstractAnimatorTest::playPauseStopToggleFlagsInvalid() {
         "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
         "Ui::AbstractAnimator::addFlags(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
         "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
+        "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0xabcde, 0x123})\n"
 
         "Ui::AbstractAnimator::play(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
         "Ui::AbstractAnimator::resume(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
@@ -3846,6 +3890,7 @@ void AbstractAnimatorTest::playPauseStopToggleFlagsInvalid() {
         "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
         "Ui::AbstractAnimator::addFlags(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
         "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
+        "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimationHandle(Null, {0x0, 0x1})\n"
 
         "Ui::AbstractAnimator::play(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
         "Ui::AbstractAnimator::resume(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
@@ -3853,7 +3898,8 @@ void AbstractAnimatorTest::playPauseStopToggleFlagsInvalid() {
         "Ui::AbstractAnimator::stop(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
         "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
         "Ui::AbstractAnimator::addFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
-        "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n",
+        "Ui::AbstractAnimator::clearFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n"
+        "Ui::AbstractAnimator::setFlags(): invalid handle Ui::AnimatorDataHandle(0xabcde, 0x123)\n",
         TestSuite::Compare::String);
 }
 

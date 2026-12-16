@@ -2073,6 +2073,16 @@ void AbstractUserInterface::clearNodeFlags(const NodeHandle handle, const NodeFl
     setNodeFlagsInternal(id, _state->nodes[id].used.flags & ~flags);
 }
 
+void AbstractUserInterface::setNodeFlags(const NodeHandle handle, const NodeFlags flags, const bool enabled) {
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::AbstractUserInterface::setNodeFlags(): invalid handle" << handle, );
+    const UnsignedInt id = nodeHandleId(handle);
+    const NodeFlags nodeFlags = _state->nodes[id].used.flags;
+    setNodeFlagsInternal(id, enabled ?
+        nodeFlags | flags :
+        nodeFlags & ~flags);
+}
+
 void AbstractUserInterface::removeNode(const NodeHandle handle) {
     CORRADE_ASSERT(isHandleValid(handle),
         "Ui::AbstractUserInterface::removeNode(): invalid handle" << handle, );

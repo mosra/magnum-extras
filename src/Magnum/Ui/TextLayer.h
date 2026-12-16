@@ -4131,6 +4131,9 @@ class MAGNUM_UI_EXPORT TextLayer::Shared::Configuration {
             return setFlags(_flags & ~flags);
         }
 
+        /* No setFlags(TextLayerSharedFlags, bool) variant here as it's not
+           deemed useful for set-and-forget configuration instances */
+
     private:
         UnsignedInt _styleUniformCount, _styleCount;
         UnsignedInt _editingStyleUniformCount = 0, _editingStyleCount = 0;

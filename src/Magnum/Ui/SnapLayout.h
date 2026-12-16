@@ -185,27 +185,39 @@ class MAGNUM_UI_EXPORT AbstractSnapLayout {
          *
          * Calls @ref SnapLayouter::setFlags() internally, see its
          * documentation for more information.
-         * @see @ref addFlags(), @ref clearFlags()
+         * @see @ref addFlags(), @ref clearFlags(),
+         *      @ref setFlags(SnapLayoutFlags, bool)
          */
         AbstractSnapLayout& setFlags(SnapLayoutFlags flags);
 
         /**
          * @brief Add layout flags
          *
-         * Calls @ref setFlags() with the existing flags ORed with @p flags.
-         * Useful for preserving previously set flags.
-         * @see @ref clearFlags()
+         * Calls @ref setFlags(SnapLayoutFlags) with the existing flags ORed
+         * with @p flags. Useful for preserving previously set flags.
+         * @see @ref clearFlags(), @ref setFlags(SnapLayoutFlags, bool)
          */
         AbstractSnapLayout& addFlags(SnapLayoutFlags flags);
 
         /**
          * @brief Clear layout flags
          *
-         * Calls @ref setFlags() with the existing flags ANDed with the inverse
-         * of @p flags. Useful for removing a subset of previously set flags.
-         * @see @ref addFlags()
+         * Calls @ref setFlags(SnapLayoutFlags) with the existing flags ANDed
+         * with the inverse of @p flags. Useful for removing a subset of
+         * previously set flags.
+         * @see @ref addFlags(), @ref setFlags(SnapLayoutFlags, bool)
          */
         AbstractSnapLayout& clearFlags(SnapLayoutFlags flags);
+
+        /**
+         * @brief Add or clear layout flags
+         *
+         * Equivalent to either @ref addFlags(SnapLayoutFlags) or
+         * @ref clearFlags(SnapLayoutFlags) based on whether @p enabled is
+         * @cpp true @ce or @cpp false @ce. See @ref setFlags(SnapLayoutFlags)
+         * for more information.
+         */
+        AbstractSnapLayout& setFlags(SnapLayoutFlags flags, bool enabled);
 
         /** @brief Snap adjustment or explicit layout snap */
         Snaps snap() const;
@@ -714,6 +726,9 @@ template<class UserInterface> class BasicSnapLayout: public AbstractSnapLayout {
         }
         BasicSnapLayout<UserInterface>& clearFlags(SnapLayoutFlags flags) {
             return static_cast<BasicSnapLayout<UserInterface>&>(AbstractSnapLayout::clearFlags(flags));
+        }
+        BasicSnapLayout<UserInterface>& setFlags(SnapLayoutFlags flags, bool enabled) {
+            return static_cast<BasicSnapLayout<UserInterface>&>(AbstractSnapLayout::setFlags(flags, enabled));
         }
         #endif
 
