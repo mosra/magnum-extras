@@ -1032,6 +1032,15 @@ bool AbstractUserInterface::isHandleValid(const DataHandle handle) const {
         return false;
 }
 
+NodeHandle AbstractUserInterface::node(const DataHandle handle) const {
+    /* This checks everything, including if a layer has an instance */
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::AbstractUserInterface::node(): invalid handle" << handle, {});
+    /* AbstractLayer::node() accepts the full DataHandle but we already checked
+       that above so pass a LayerDataHandle to minimize check redundancy */
+    return _state->layers[dataHandleLayerId(handle)].used.instance->node(dataHandleData(handle));
+}
+
 LayerHandle AbstractUserInterface::layerFirst() const {
     return _state->firstLayer;
 }
@@ -1323,6 +1332,16 @@ bool AbstractUserInterface::isHandleValid(const LayoutHandle handle) const {
     return layouterGeneration == layouter.used.generation && layouter.used.instance->isHandleValid(layoutHandleData(handle));
 }
 
+NodeHandle AbstractUserInterface::node(const LayoutHandle handle) const {
+    /* This checks everything, including if a layouter has an instance */
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::AbstractUserInterface::node(): invalid handle" << handle, {});
+    /* AbstractLayouter::node() accepts the full LayoutHandle but we already
+       checked that above so pass a LayouterDataHandle to minimize check
+       redundancy */
+    return _state->layouters[layoutHandleLayouterId(handle)].used.instance->node(layoutHandleData(handle));
+}
+
 LayouterHandle AbstractUserInterface::layouterFirst() const {
     return _state->firstLayouter;
 }
@@ -1604,6 +1623,19 @@ bool AbstractUserInterface::isHandleValid(const AnimationHandle handle) const {
     if(!animator.used.instance)
         return false;
     return animatorGeneration == animator.used.generation && animator.used.instance->isHandleValid(animationHandleData(handle));
+}
+
+NodeHandle AbstractUserInterface::node(const AnimationHandle handle) const {
+    /* This checks everything, including if an animator has an instance */
+    CORRADE_ASSERT(isHandleValid(handle),
+        "Ui::AbstractUserInterface::node(): invalid handle" << handle, {});
+    const AbstractAnimator& animator = *_state->animators[animationHandleAnimatorId(handle)].used.instance;
+    CORRADE_ASSERT(animator.features() >= AnimatorFeature::NodeAttachment,
+        "Ui::AbstractUserInterface::node():" << AnimatorFeature::NodeAttachment << "not supported by" << animationHandleAnimator(handle), {});
+    /* AbstractAnimator::node() accepts the full AnimationHandle but we already
+       checked that above so pass an AnimatorDataHandle to minimize check
+       redundancy */
+    return animator.node(animationHandleData(handle));
 }
 
 AnimatorHandle AbstractUserInterface::createAnimator() {

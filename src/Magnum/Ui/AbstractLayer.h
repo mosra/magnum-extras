@@ -1093,7 +1093,8 @@ class MAGNUM_UI_EXPORT AbstractLayer {
          * to an invalid node in the first place or the node or any of its
          * parents were removed and @ref AbstractUserInterface::clean() wasn't
          * called since.
-         * @see @ref isHandleValid(DataHandle) const
+         * @see @ref isHandleValid(DataHandle) const,
+         *      @ref AbstractUserInterface::node(DataHandle) const
          */
         NodeHandle node(DataHandle data) const;
 

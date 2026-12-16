@@ -124,8 +124,11 @@ struct AbstractUserInterfaceTest: TestSuite::Tester {
     void nodeUniqueLayoutInvalid();
 
     void data();
+    void dataInvalid();
     void layout();
+    void layoutInvalid();
     void animation();
+    void animationInvalid();
 
     void setSizeToLayers();
     void setSizeToLayouters();
@@ -1227,8 +1230,11 @@ AbstractUserInterfaceTest::AbstractUserInterfaceTest() {
               &AbstractUserInterfaceTest::nodeOrderGetSetInvalid,
 
               &AbstractUserInterfaceTest::data,
+              &AbstractUserInterfaceTest::dataInvalid,
               &AbstractUserInterfaceTest::layout,
+              &AbstractUserInterfaceTest::layoutInvalid,
               &AbstractUserInterfaceTest::animation,
+              &AbstractUserInterfaceTest::animationInvalid,
 
               &AbstractUserInterfaceTest::setSizeToLayers,
               &AbstractUserInterfaceTest::setSizeToLayouters,
@@ -5163,9 +5169,10 @@ void AbstractUserInterfaceTest::data() {
     };
     Containers::Pointer<Layer> layer{InPlaceInit, layerHandle};
     DataHandle dataHandle1 = layer->create();
-    DataHandle dataHandle2 = layer->create();
+    DataHandle dataHandle2 = layer->create(nodeHandle(0xabcde, 0x123));
 
-    /* Not valid if the layer instance isn't set yet */
+    /* Data not valid if the layer instance isn't set yet */
+    CORRADE_VERIFY(ui.isHandleValid(layerHandle));
     CORRADE_VERIFY(!ui.isHandleValid(dataHandle1));
     CORRADE_VERIFY(!ui.isHandleValid(dataHandle2));
 
@@ -5174,6 +5181,10 @@ void AbstractUserInterfaceTest::data() {
     CORRADE_VERIFY(ui.isHandleValid(dataHandle1));
     CORRADE_VERIFY(ui.isHandleValid(dataHandle2));
 
+    /* At this point retrieving a node handle is possible */
+    CORRADE_COMPARE(ui.node(dataHandle1), NodeHandle::Null);
+    CORRADE_COMPARE(ui.node(dataHandle2), nodeHandle(0xabcde, 0x123));
+
     /* Not valid when removed again */
     ui.layer<Layer>(layerHandle).remove(dataHandle1);
     CORRADE_VERIFY(!ui.isHandleValid(dataHandle1));
@@ -5181,8 +5192,40 @@ void AbstractUserInterfaceTest::data() {
 
     /* Not valid anymore when the layer itself is removed */
     ui.removeLayer(layerHandle);
+    CORRADE_VERIFY(!ui.isHandleValid(layerHandle));
     CORRADE_VERIFY(!ui.isHandleValid(dataHandle1));
     CORRADE_VERIFY(!ui.isHandleValid(dataHandle2));
+}
+
+void AbstractUserInterfaceTest::dataInvalid() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    AbstractUserInterface ui{{100, 100}};
+
+    struct Layer: AbstractLayer {
+        using AbstractLayer::AbstractLayer;
+        using AbstractLayer::create;
+        using AbstractLayer::remove;
+
+        LayerFeatures doFeatures() const override { return {}; }
+    };
+
+    LayerHandle layerInvalid = layerHandle(0x67, 0x89);
+    LayerHandle layerNoInstance = ui.createLayer();
+    Layer& layer = ui.setLayerInstance(Containers::pointer<Layer>(ui.createLayer()));
+
+    Containers::String out;
+    Error redirectError{&out};
+    ui.node(DataHandle::Null);
+    ui.node(dataHandle(layerInvalid, 0x12345, 0xabc));
+    ui.node(dataHandle(layerNoInstance, 0x12345, 0xabc));
+    ui.node(dataHandle(layer, 0x12345, 0xabc));
+    CORRADE_COMPARE_AS(out,
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::DataHandle::Null\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::DataHandle({0x67, 0x89}, {0x12345, 0xabc})\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::DataHandle({0x0, 0x1}, {0x12345, 0xabc})\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::DataHandle({0x1, 0x1}, {0x12345, 0xabc})\n",
+        TestSuite::Compare::String);
 }
 
 void AbstractUserInterfaceTest::layout() {
@@ -5204,7 +5247,8 @@ void AbstractUserInterfaceTest::layout() {
     LayoutHandle layoutHandle1 = layouter->add(nodeHandle(0x12345, 0xabc));
     LayoutHandle layoutHandle2 = layouter->add(nodeHandle(0xabcde, 0x123));
 
-    /* Not valid if the layouter instance isn't set yet */
+    /* Layout not valid if the layouter instance isn't set yet */
+    CORRADE_VERIFY(ui.isHandleValid(layouterHandle));
     CORRADE_VERIFY(!ui.isHandleValid(layoutHandle1));
     CORRADE_VERIFY(!ui.isHandleValid(layoutHandle2));
 
@@ -5213,6 +5257,11 @@ void AbstractUserInterfaceTest::layout() {
     CORRADE_VERIFY(ui.isHandleValid(layoutHandle1));
     CORRADE_VERIFY(ui.isHandleValid(layoutHandle2));
 
+    /* At this point retrieving a node handle is possible. Unlike data or
+       animations, layouts are assigned to nodes always. */
+    CORRADE_COMPARE(ui.node(layoutHandle1), nodeHandle(0x12345, 0xabc));
+    CORRADE_COMPARE(ui.node(layoutHandle2), nodeHandle(0xabcde, 0x123));
+
     /* Not valid when removed again */
     ui.layouter<Layouter>(layouterHandle).remove(layoutHandle1);
     CORRADE_VERIFY(!ui.isHandleValid(layoutHandle1));
@@ -5220,8 +5269,41 @@ void AbstractUserInterfaceTest::layout() {
 
     /* Not valid anymore when the layouter itself is removed */
     ui.removeLayouter(layouterHandle);
+    CORRADE_VERIFY(!ui.isHandleValid(layouterHandle));
     CORRADE_VERIFY(!ui.isHandleValid(layoutHandle1));
     CORRADE_VERIFY(!ui.isHandleValid(layoutHandle2));
+}
+
+void AbstractUserInterfaceTest::layoutInvalid() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    AbstractUserInterface ui{{100, 100}};
+
+    struct Layouter: AbstractLayouter {
+        using AbstractLayouter::AbstractLayouter;
+        using AbstractLayouter::add;
+        using AbstractLayouter::remove;
+
+        LayouterFeatures doFeatures() const override { return {}; }
+        void doLayout(Containers::BitArrayView, const Containers::StridedArrayView1D<const UnsignedInt>&, const Containers::StridedArrayView1D<Vector2>&, const Containers::StridedArrayView1D<Vector2>&, const Containers::StridedArrayView1D<Float>&, const Containers::StridedArrayView1D<Vector4>&, const Containers::StridedArrayView1D<Vector4>&, const Containers::StridedArrayView1D<Vector2>&, const Containers::StridedArrayView1D<Vector2>&) override {}
+    };
+
+    LayouterHandle layouterInvalid = layouterHandle(0x67, 0x89);
+    LayouterHandle layouterNoInstance = ui.createLayouter();
+    Layouter& layouter = ui.setLayouterInstance(Containers::pointer<Layouter>(ui.createLayouter()));
+
+    Containers::String out;
+    Error redirectError{&out};
+    ui.node(LayoutHandle::Null);
+    ui.node(layoutHandle(layouterInvalid, 0x12345, 0xabc));
+    ui.node(layoutHandle(layouterNoInstance, 0x12345, 0xabc));
+    ui.node(layoutHandle(layouter, 0x12345, 0xabc));
+    CORRADE_COMPARE_AS(out,
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::LayoutHandle::Null\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::LayoutHandle({0x67, 0x89}, {0x12345, 0xabc})\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::LayoutHandle({0x0, 0x1}, {0x12345, 0xabc})\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::LayoutHandle({0x1, 0x1}, {0x12345, 0xabc})\n",
+        TestSuite::Compare::String);
 }
 
 void AbstractUserInterfaceTest::animation() {
@@ -5236,14 +5318,15 @@ void AbstractUserInterfaceTest::animation() {
         using AbstractGenericAnimator::create;
         using AbstractGenericAnimator::remove;
 
-        AnimatorFeatures doFeatures() const override { return {}; }
+        AnimatorFeatures doFeatures() const override { return AnimatorFeature::NodeAttachment; }
         void doAdvance(Containers::BitArrayView, Containers::BitArrayView, Containers::BitArrayView, const Containers::StridedArrayView1D<const Float>&) override {}
     };
     Containers::Pointer<Animator> animator{InPlaceInit, animatorHandle};
     AnimationHandle animationHandle1 = animator->create(0_nsec, 1_nsec);
-    AnimationHandle animationHandle2 = animator->create(0_nsec, 1_nsec);
+    AnimationHandle animationHandle2 = animator->create(0_nsec, 1_nsec, nodeHandle(0xabcde, 0x123));
 
-    /* Not valid if the animator instance isn't set yet */
+    /* Animation not valid if the animator instance isn't set yet */
+    CORRADE_VERIFY(ui.isHandleValid(animatorHandle));
     CORRADE_VERIFY(!ui.isHandleValid(animationHandle1));
     CORRADE_VERIFY(!ui.isHandleValid(animationHandle2));
 
@@ -5252,6 +5335,10 @@ void AbstractUserInterfaceTest::animation() {
     CORRADE_VERIFY(ui.isHandleValid(animationHandle1));
     CORRADE_VERIFY(ui.isHandleValid(animationHandle2));
 
+    /* At this point retrieving a node handle is possible */
+    CORRADE_COMPARE(ui.node(animationHandle1), NodeHandle::Null);
+    CORRADE_COMPARE(ui.node(animationHandle2), nodeHandle(0xabcde, 0x123));
+
     /* Not valid when removed again */
     ui.animator<Animator>(animatorHandle).remove(animationHandle1);
     CORRADE_VERIFY(!ui.isHandleValid(animationHandle1));
@@ -5259,8 +5346,52 @@ void AbstractUserInterfaceTest::animation() {
 
     /* Not valid anymore when the animator itself is removed */
     ui.removeAnimator(animatorHandle);
+    CORRADE_VERIFY(!ui.isHandleValid(animatorHandle));
     CORRADE_VERIFY(!ui.isHandleValid(animationHandle1));
     CORRADE_VERIFY(!ui.isHandleValid(animationHandle2));
+}
+
+void AbstractUserInterfaceTest::animationInvalid() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    AbstractUserInterface ui{{100, 100}};
+
+    struct AnimatorNoNodeAttachment: AbstractGenericAnimator {
+        using AbstractGenericAnimator::AbstractGenericAnimator;
+        using AbstractGenericAnimator::create;
+        using AbstractGenericAnimator::remove;
+
+        AnimatorFeatures doFeatures() const override { return {}; }
+        void doAdvance(Containers::BitArrayView, Containers::BitArrayView, Containers::BitArrayView, const Containers::StridedArrayView1D<const Float>&) override {}
+    };
+    struct Animator: AbstractGenericAnimator {
+        using AbstractGenericAnimator::AbstractGenericAnimator;
+        using AbstractGenericAnimator::create;
+        using AbstractGenericAnimator::remove;
+
+        AnimatorFeatures doFeatures() const override { return AnimatorFeature::NodeAttachment; }
+        void doAdvance(Containers::BitArrayView, Containers::BitArrayView, Containers::BitArrayView, const Containers::StridedArrayView1D<const Float>&) override {}
+    };
+
+    AnimatorHandle animatorInvalid = animatorHandle(0x67, 0x89);
+    AnimatorHandle animatorNoInstance = ui.createAnimator();
+    AnimatorNoNodeAttachment& animatorNoNodeAttachment = ui.setAnimatorInstance(Containers::pointer<AnimatorNoNodeAttachment>(ui.createAnimator()));
+    Animator& animator = ui.setAnimatorInstance(Containers::pointer<Animator>(ui.createAnimator()));
+
+    Containers::String out;
+    Error redirectError{&out};
+    ui.node(AnimationHandle::Null);
+    ui.node(animationHandle(animatorInvalid, 0x12345, 0xabc));
+    ui.node(animationHandle(animatorNoInstance, 0x12345, 0xabc));
+    ui.node(animationHandle(animator, 0x12345, 0xabc));
+    ui.node(animatorNoNodeAttachment.create(0_nsec, 1_nsec));
+    CORRADE_COMPARE_AS(out,
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::AnimationHandle::Null\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::AnimationHandle({0x67, 0x89}, {0x12345, 0xabc})\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::AnimationHandle({0x0, 0x1}, {0x12345, 0xabc})\n"
+        "Ui::AbstractUserInterface::node(): invalid handle Ui::AnimationHandle({0x2, 0x1}, {0x12345, 0xabc})\n"
+        "Ui::AbstractUserInterface::node(): Ui::AnimatorFeature::NodeAttachment not supported by Ui::AnimatorHandle(0x1, 0x1)\n",
+        TestSuite::Compare::String);
 }
 
 void AbstractUserInterfaceTest::setSizeToLayers() {

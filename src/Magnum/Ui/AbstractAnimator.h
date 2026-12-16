@@ -913,7 +913,8 @@ class MAGNUM_UI_EXPORT AbstractAnimator {
          * attached to an invalid node in the first place or the node or any of
          * its parents were removed and @ref AbstractUserInterface::clean()
          * wasn't called since.
-         * @see @ref isHandleValid(AnimationHandle) const, @ref features()
+         * @see @ref isHandleValid(AnimationHandle) const, @ref features(),
+         *      @ref AbstractUserInterface::node(AnimationHandle) const
          */
         NodeHandle node(AnimationHandle handle) const;
 

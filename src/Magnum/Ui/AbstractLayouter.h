@@ -321,7 +321,8 @@ class MAGNUM_UI_EXPORT AbstractLayouter {
          *
          * Unlike with layer data, the node assignment cannot be changed after
          * layout creation.
-         * @see @ref isHandleValid(LayoutHandle) const
+         * @see @ref isHandleValid(LayoutHandle) const,
+         *      @ref AbstractUserInterface::node(LayoutHandle) const
          */
         NodeHandle node(LayoutHandle layout) const;
 

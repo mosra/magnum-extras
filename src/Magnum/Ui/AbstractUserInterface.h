@@ -1555,6 +1555,21 @@ class MAGNUM_UI_EXPORT AbstractUserInterface {
         bool isHandleValid(DataHandle handle) const;
 
         /**
+         * @brief Node attachment for a data handle
+         *
+         * A shorthand for extracting a @ref LayerHandle from @p handle using
+         * @ref dataHandleLayer(), retrieving the particular layer instance
+         * using @ref layer() and then calling
+         * @ref AbstractLayer::node(LayerDataHandle) const with a
+         * @ref LayerDataHandle extracted from @p handle using
+         * @ref dataHandleData(). See these functions for more information.
+         * Expects that @p handle is valid.
+         * @see @ref isHandleValid(DataHandle) const,
+         *      @ref node(LayoutHandle) const, @ref node(DataHandle) const
+         */
+        NodeHandle node(DataHandle handle) const;
+
+        /**
          * @brief First layer in draw and event processing order
          *
          * The first layer gets drawn first (thus is at the back) and reacts to
@@ -1783,6 +1798,21 @@ class MAGNUM_UI_EXPORT AbstractUserInterface {
         bool isHandleValid(LayoutHandle handle) const;
 
         /**
+         * @brief Node attachment for a layout handle
+         *
+         * A shorthand for extracting a @ref LayouterHandle from @p handle
+         * using @ref layoutHandleLayouter(), retrieving the particular
+         * layouter instance using @ref layouter() and then calling
+         * @ref AbstractLayouter::node(LayouterDataHandle) const with a
+         * @ref LayouterDataHandle extracted from @p handle using
+         * @ref layoutHandleData(). See these functions for more information.
+         * Expects that @p handle is valid.
+         * @see @ref isHandleValid(LayoutHandle) const,
+         *      @ref node(DataHandle) const, @ref node(AnimationHandle) const
+         */
+        NodeHandle node(LayoutHandle handle) const;
+
+        /**
          * @brief First layouter in the layout calculation order
          *
          * This layouter gets executed before all others. Returns
@@ -1995,6 +2025,23 @@ class MAGNUM_UI_EXPORT AbstractUserInterface {
          * returns @cpp false @ce.
          */
         bool isHandleValid(AnimationHandle handle) const;
+
+        /**
+         * @brief Node attachment for an animation handle
+         *
+         * A shorthand for extracting a @ref AnimatorHandle from @p handle
+         * using @ref animationHandleAnimator(), retrieving the particular
+         * animator instance using @ref animator() and then calling
+         * @ref AbstractAnimator::node(AnimatorDataHandle) const with a
+         * @ref AnimatorDataHandle extracted from @p handle using
+         * @ref animationHandleData(). See these functions for more
+         * information. Expects that @p handle is valid and the animator
+         * associated with the handle supports
+         * @ref AnimatorFeature::NodeAttachment.
+         * @see @ref isHandleValid(AnimationHandle) const,
+         *      @ref node(DataHandle) const, @ref node(LayoutHandle) const
+         */
+        NodeHandle node(AnimationHandle handle) const;
 
         /**
          * @brief Create an animator
