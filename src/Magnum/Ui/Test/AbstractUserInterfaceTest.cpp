@@ -3838,14 +3838,19 @@ void AbstractUserInterfaceTest::nodeFlags() {
     NodeHandle node = ui.createNode({}, {}, NodeFlag::Hidden);
     CORRADE_COMPARE(ui.nodeFlags(node), NodeFlag::Hidden);
 
+    /* The flags should be replaced, not preserving anything */
     ui.setNodeFlags(node, NodeFlags{0xe0});
     CORRADE_COMPARE(ui.nodeFlags(node), NodeFlags{0xe0});
 
-    ui.addNodeFlags(node, NodeFlag::Hidden);
-    CORRADE_COMPARE(ui.nodeFlags(node), NodeFlags{0xe0}|NodeFlag::Hidden);
+    /* The flag that's already set shouldn't be toggled, and the flags that
+       aren't specified should be preserved */
+    ui.addNodeFlags(node, NodeFlags{0x20}|NodeFlag::Hidden|NodeFlag::NoEvents);
+    CORRADE_COMPARE(ui.nodeFlags(node), NodeFlags{0xe0}|NodeFlag::Hidden|NodeFlag::NoEvents);
 
-    ui.clearNodeFlags(node, NodeFlags{0xe0});
-    CORRADE_COMPARE(ui.nodeFlags(node), NodeFlag::Hidden);
+    /* The flag that isn't set shouldn't be toggled, and the flags that aren't
+       specified should be preserved */
+    ui.clearNodeFlags(node, NodeFlags{0xe0}|NodeFlag::Focusable);
+    CORRADE_COMPARE(ui.nodeFlags(node), NodeFlag::Hidden|NodeFlag::NoEvents);
 
     CORRADE_COMPARE(ui.nodeFlags(another), NodeFlags{});
 }

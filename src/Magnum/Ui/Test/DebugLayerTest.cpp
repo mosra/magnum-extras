@@ -1247,16 +1247,25 @@ void DebugLayerTest::flags() {
     /* Verify that the set / add / clear works and that it doesn't trigger any
        state update for these. For NodeInspect it does, which is tested in
        nodeInspectToggle(). */
+    layer.setFlags(DebugLayerFlags{0x40});
+    CORRADE_COMPARE(layer.flags(), DebugLayerFlags{0x40});
+    CORRADE_COMPARE(layer.state(), LayerStates{});
+
+    /* The flags should be replaced, not preserving anything */
     layer.setFlags(DebugLayerFlags{0x80}|DebugLayerFlag::ColorAlways);
     CORRADE_COMPARE(layer.flags(), DebugLayerFlags{0x80}|DebugLayerFlag::ColorAlways);
     CORRADE_COMPARE(layer.state(), LayerStates{});
 
-    layer.addFlags(DebugLayerFlag::ColorOff);
+    /* The flag that's already set shouldn't be toggled, and the flags that
+       aren't specified should be preserved */
+    layer.addFlags(DebugLayerFlag::ColorAlways|DebugLayerFlag::ColorOff);
     CORRADE_COMPARE(layer.flags(), DebugLayerFlags{0x80}|DebugLayerFlag::ColorAlways|DebugLayerFlag::ColorOff);
     CORRADE_COMPARE(layer.state(), LayerStates{});
 
-    layer.clearFlags(DebugLayerFlag::ColorAlways|DebugLayerFlag::ColorOff);
-    CORRADE_COMPARE(layer.flags(), DebugLayerFlags{0x80});
+    /* The flag that isn't set shouldn't be toggled, and the flags that aren't
+       specified should be preserved */
+    layer.clearFlags(DebugLayerFlag::ColorAlways|DebugLayerFlag::NodeInspect);
+    CORRADE_COMPARE(layer.flags(), DebugLayerFlags{0x80}|DebugLayerFlag::ColorOff);
     CORRADE_COMPARE(layer.state(), LayerStates{});
 }
 

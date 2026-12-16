@@ -702,17 +702,22 @@ template<class T> void SnapLayoutTest::flags() {
     CORRADE_COMPARE(layout.flags(), SnapLayoutFlag::PropagateMarginY);
     CORRADE_COMPARE(layouter.flags(layout), SnapLayoutFlag::PropagateMarginY);
 
+    /* The flags should be replaced, not preserving anything */
     layout.setFlags(SnapLayoutFlags{0x30});
     CORRADE_COMPARE(layout.flags(), SnapLayoutFlags{0x30});
     CORRADE_COMPARE(layouter.flags(layout), SnapLayoutFlags{0x30});
 
-    layout.addFlags(SnapLayoutFlag::IgnoreOverflow);
+    /* The flag that's already set shouldn't be toggled, and the flags that
+       aren't specified should be preserved */
+    layout.addFlags(SnapLayoutFlags{0x10}|SnapLayoutFlag::IgnoreOverflow);
     CORRADE_COMPARE(layout.flags(), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x30});
     CORRADE_COMPARE(layouter.flags(layout), SnapLayoutFlag::IgnoreOverflow|SnapLayoutFlags{0x30});
 
-    layout.clearFlags(SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x30});
-    CORRADE_COMPARE(layout.flags(), SnapLayoutFlag::IgnoreOverflowY);
-    CORRADE_COMPARE(layouter.flags(layout), SnapLayoutFlag::IgnoreOverflowY);
+    /* The flag that isn't set shouldn't be toggled, and the flags that aren't
+       specified should be preserved */
+    layout.clearFlags(SnapLayoutFlag::IgnoreOverflowX|SnapLayoutFlags{0x20});
+    CORRADE_COMPARE(layout.flags(), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
+    CORRADE_COMPARE(layouter.flags(layout), SnapLayoutFlag::IgnoreOverflowY|SnapLayoutFlags{0x10});
 }
 
 template<class T> void SnapLayoutTest::snap() {

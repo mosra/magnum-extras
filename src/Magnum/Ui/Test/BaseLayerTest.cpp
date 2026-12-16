@@ -1114,12 +1114,18 @@ void BaseLayerTest::sharedConfigurationSetters() {
 
     configuration
         .setDynamicStyleCount(9)
-        .setFlags(BaseLayerSharedFlag::BackgroundBlur)
-        .addFlags(BaseLayerSharedFlag(0xe0))
-        .clearFlags(BaseLayerSharedFlag(0x70))
+        .setFlags(BaseLayerSharedFlag::NoOutline)
+        /* The flags should be replaced, not preserving anything */
+        .setFlags(BaseLayerSharedFlag::BackgroundBlur|BaseLayerSharedFlag::SubdividedQuads)
+        /* The flag that's already set shouldn't be toggled, and the flags that
+           aren't specified should be preserved */
+        .addFlags(BaseLayerSharedFlag::BackgroundBlur|BaseLayerSharedFlag(0xc0))
+        /* The flag that isn't set shouldn't be toggled, and the flags that
+           aren't specified should be preserved */
+        .clearFlags(BaseLayerSharedFlag::NoRoundedCorners|BaseLayerSharedFlag(0x40))
         .setBackgroundBlurRadius(16, 0.1f);
     CORRADE_COMPARE(configuration.dynamicStyleCount(), 9);
-    CORRADE_COMPARE(configuration.flags(), BaseLayerSharedFlag::BackgroundBlur|BaseLayerSharedFlag(0x80));
+    CORRADE_COMPARE(configuration.flags(), BaseLayerSharedFlag::BackgroundBlur|BaseLayerSharedFlag::SubdividedQuads|BaseLayerSharedFlag(0x80));
     CORRADE_COMPARE(configuration.backgroundBlurRadius(), 16);
     CORRADE_COMPARE(configuration.backgroundBlurCutoff(), 0.1f);
 }

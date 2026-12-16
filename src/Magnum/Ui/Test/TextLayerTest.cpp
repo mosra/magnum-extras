@@ -2344,14 +2344,20 @@ void TextLayerTest::sharedConfigurationSetters() {
     configuration
         .setEditingStyleCount(2, 7)
         .setDynamicStyleCount(9)
-        .setFlags(TextLayerSharedFlag::DistanceField)
-        .addFlags(TextLayerSharedFlag(0xe0))
+        .setFlags(TextLayerSharedFlag(0x04))
+        /* The flags should be replaced, not preserving anything */
+        .setFlags(TextLayerSharedFlag::DistanceField|TextLayerSharedFlag(0x08))
+        /* The flag that's already set shouldn't be toggled, and the flags that
+           aren't specified should be preserved */
+        .addFlags(TextLayerSharedFlag::DistanceField|TextLayerSharedFlag(0xe0))
+        /* The flag that isn't set shouldn't be toggled, and the flags that
+           aren't specified should be preserved */
         .clearFlags(TextLayerSharedFlag(0x70));
     CORRADE_COMPARE(configuration.editingStyleUniformCount(), 2);
     CORRADE_COMPARE(configuration.editingStyleCount(), 7);
     CORRADE_COMPARE(configuration.dynamicStyleCount(), 9);
     CORRADE_COMPARE(configuration.hasEditingStyles(), true);
-    CORRADE_COMPARE(configuration.flags(), TextLayerSharedFlag::DistanceField|TextLayerSharedFlag(0x80));
+    CORRADE_COMPARE(configuration.flags(), TextLayerSharedFlag::DistanceField|TextLayerSharedFlag(0x88));
 
     /* Disabling dynamic editing styles if there's non-zero editing style count
        is a no-op */
