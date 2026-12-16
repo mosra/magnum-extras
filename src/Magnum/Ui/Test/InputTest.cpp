@@ -571,12 +571,13 @@ template<class T> void InputTest::constructStorageQuery() {
     /* Verify also that we're not allocating anything by accident */
     /** @todo once MSVC 2017 support is dropped, construct all callbacks with
         NoAllocatedInit to catch these at compile time */
-    #ifndef CORRADE_MSVC2017_COMPATIBILITY
-    CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 0);
-    #else
-    CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 1);
-    #endif
     {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* Same case as in Corrade's Containers/Test/FunctionTest.cpp */
+        CORRADE_EXPECT_FAIL("All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 0);
+    } {
         CORRADE_EXPECT_FAIL("Event handlers currently capture a lot more than can be stored in-place.");
         CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
         CORRADE_COMPARE(ui.textLayer().usedAllocatedTextEditCallbackCount(), 0);
@@ -699,12 +700,13 @@ template<class T, class Formatter> void InputTest::constructStorageQueryFormatte
     /* Verify also that we're not allocating anything by accident */
     /** @todo once MSVC 2017 support is dropped, construct all callbacks with
         NoAllocatedInit to catch these at compile time */
-    #ifndef CORRADE_MSVC2017_COMPATIBILITY
-    CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 0);
-    #else
-    CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 2*1);
-    #endif
     {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* Same case as in Corrade's Containers/Test/FunctionTest.cpp */
+        CORRADE_EXPECT_FAIL("All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 0);
+    } {
         CORRADE_EXPECT_FAIL("Event handlers currently capture a lot more than can be stored in-place.");
         CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
         CORRADE_COMPARE(ui.textLayer().usedAllocatedTextEditCallbackCount(), 0);

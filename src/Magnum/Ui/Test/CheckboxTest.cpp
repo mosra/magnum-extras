@@ -178,13 +178,14 @@ void CheckboxTest::construct() {
     /** @todo once MSVC 2017 support is dropped, construct all callbacks with
         NoAllocatedInit to catch these at compile time */
     CORRADE_COMPARE(ui.dataLayer().storageUsedAllocatedCount(), 0);
-    #ifndef CORRADE_MSVC2017_COMPATIBILITY
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
-    #else
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 1);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 1);
-    #endif
+    {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* Same case as in Corrade's Containers/Test/FunctionTest.cpp */
+        CORRADE_EXPECT_FAIL("All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
+        CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
+    }
 }
 
 void CheckboxTest::constructEmptyLabel() {
@@ -242,13 +243,14 @@ void CheckboxTest::constructTextProperties() {
     /** @todo once MSVC 2017 support is dropped, construct all callbacks with
         NoAllocatedInit to catch these at compile time */
     CORRADE_COMPARE(ui.dataLayer().storageUsedAllocatedCount(), 0);
-    #ifndef CORRADE_MSVC2017_COMPATIBILITY
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
-    #else
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 1);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 1);
-    #endif
+    {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* Same case as in Corrade's Containers/Test/FunctionTest.cpp */
+        CORRADE_EXPECT_FAIL("All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
+        CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
+    }
 }
 
 /* Used by constructStorageQuery*() for explicit control over presence of
@@ -307,13 +309,20 @@ void CheckboxTest::constructStorageQuery() {
     /* Verify also that we're not allocating anything by accident */
     /** @todo once MSVC 2017 support is dropped, construct all callbacks with
         NoAllocatedInit to catch these at compile time */
-    #ifndef CORRADE_MSVC2017_COMPATIBILITY
-    CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 0);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
-    #else
-    CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 1);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), data.operations >= StorageOperation::Toggle ? 1 : 0);
-    #endif
+    {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* Same case as in Corrade's Containers/Test/FunctionTest.cpp */
+        CORRADE_EXPECT_FAIL("All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE((data.customDataLayer ? *customDataLayer : ui.dataLayer()).usedAllocatedCount(), 0);
+    } {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* If the storage is immutable, there are no event handlers so this
+           passes even on MSVC 2017 */
+        CORRADE_EXPECT_FAIL_IF(data.operations >= StorageOperation::Toggle, "All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
+    }
 }
 
 void CheckboxTest::constructStorageQueryNonOwned() {

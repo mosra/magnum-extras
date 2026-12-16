@@ -724,20 +724,19 @@ void ScrollAreaTest::construct() {
     CORRADE_COMPARE(ui.dataLayer().storageUsedAllocatedCount(), 0);
     /** @todo once MSVC 2017 support is dropped, construct all callbacks with
         NoAllocatedInit to catch these at compile time */
-    #ifndef CORRADE_MSVC2017_COMPATIBILITY
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
-    #else
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 2);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 1 + 2*2);
-    #endif
-    #if !defined(CORRADE_TARGET_32BIT) && !defined(CORRADE_MSVC2017_COMPATIBILITY)
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 0);
-    #elif defined(CORRADE_MSVC2017_COMPATIBILITY)
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 3);
-    #else
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 2);
-    #endif
+    {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* Same case as in Corrade's Containers/Test/FunctionTest.cpp */
+        CORRADE_EXPECT_FAIL("All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
+        CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
+        #ifndef CORRADE_TARGET_32BIT
+        CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 0);
+        #else
+        CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 2);
+        #endif
+    }
 
     /* Attempting to scroll without update(), which populates the view size,
        being called yet should be a no-op */
@@ -781,20 +780,19 @@ void ScrollAreaTest::constructOnlyX() {
     CORRADE_COMPARE(ui.dataLayer().storageUsedAllocatedCount(), 0);
     /** @todo once MSVC 2017 support is dropped, construct all callbacks with
         NoAllocatedInit to catch these at compile time */
-    #ifndef CORRADE_MSVC2017_COMPATIBILITY
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
-    #else
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 1);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 1 + 1*2);
-    #endif
-    #if !defined(CORRADE_TARGET_32BIT) && !defined(CORRADE_MSVC2017_COMPATIBILITY)
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 0);
-    #elif defined(CORRADE_MSVC2017_COMPATIBILITY)
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 2);
-    #else
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 1);
-    #endif
+    {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* Same case as in Corrade's Containers/Test/FunctionTest.cpp */
+        CORRADE_EXPECT_FAIL("All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
+        CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
+        #ifndef CORRADE_TARGET_32BIT
+        CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 0);
+        #else
+        CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 1);
+        #endif
+    }
 
     /* Attempting to scroll without update(), which populates the view size,
        being called yet should be a no-op */
@@ -838,20 +836,19 @@ void ScrollAreaTest::constructOnlyY() {
     CORRADE_COMPARE(ui.dataLayer().storageUsedAllocatedCount(), 0);
     /** @todo once MSVC 2017 support is dropped, construct all callbacks with
         NoAllocatedInit to catch these at compile time */
-    #ifndef CORRADE_MSVC2017_COMPATIBILITY
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
-    #else
-    CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 1);
-    CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 1 + 1*2);
-    #endif
-    #if !defined(CORRADE_TARGET_32BIT) && !defined(CORRADE_MSVC2017_COMPATIBILITY)
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 0);
-    #elif defined(CORRADE_MSVC2017_COMPATIBILITY)
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 2);
-    #else
-    CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 1);
-    #endif
+    {
+        #ifdef CORRADE_MSVC2017_COMPATIBILITY
+        /* Same case as in Corrade's Containers/Test/FunctionTest.cpp */
+        CORRADE_EXPECT_FAIL("All lambdas are non-trivially-copyable on MSVC 2015 and 2017.");
+        #endif
+        CORRADE_COMPARE(ui.dataLayer().usedAllocatedCount(), 0);
+        CORRADE_COMPARE(ui.eventLayer().usedAllocatedCount(), 0);
+        #ifndef CORRADE_TARGET_32BIT
+        CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 0);
+        #else
+        CORRADE_COMPARE(ui.genericLayouter().usedAllocatedCount(), 1);
+        #endif
+    }
 
     /* Attempting to scroll without update(), which populates the view size,
        being called yet should be a no-op */
