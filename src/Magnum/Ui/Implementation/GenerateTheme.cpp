@@ -1311,6 +1311,20 @@ template<std::size_t size, class E> class EnumNames {
     Containers::StringView _names[size];
 };
 
+bool writeIfDifferent(Containers::StringView filename, Containers::StringView data) {
+    /* If the original file exists and is the same, don't overwrite it as that
+       would trigger a rebuild */
+    if(Utility::Path::exists(filename) && Utility::Path::readString(filename) == data)
+        return true;
+
+    /* If the original file doesn't exist or is different, write the new
+       contents */
+    if(!Utility::Path::write(filename, data))
+        return false; /* LCOV_EXCL_LINE */
+    Debug{} << "Wrote" << filename;
+    return true;
+}
+
 }
 
 int main(int argc, char** argv) {
@@ -1465,9 +1479,8 @@ int main(int argc, char** argv) {
         arrayAppend(output, "#endif\n"_s);
 
         const Containers::String filename = Utility::Path::join({*Utility::Path::currentDirectory(), args.value<Containers::StringView>("output"), filePrefix + "BaseStyleUniforms.h"});
-        if(!Utility::Path::write(filename, output))
+        if(!writeIfDifferent(filename, output))
             return 1; /* LCOV_EXCL_LINE */
-        Debug{} << "Wrote" << filename;
 
     /* Base layer styles */
     } {
@@ -1519,9 +1532,8 @@ int main(int argc, char** argv) {
         arrayAppend(output, ")\n#endif\n"_s);
 
         const Containers::String filename = Utility::Path::join({*Utility::Path::currentDirectory(), args.value<Containers::StringView>("output"), filePrefix + "BaseStyles.h"});
-        if(!Utility::Path::write(filename, output))
+        if(!writeIfDifferent(filename, output))
             return 1; /* LCOV_EXCL_LINE */
-        Debug{} << "Wrote" << filename;
 
     /* Text layer uniforms */
     } {
@@ -1564,9 +1576,8 @@ int main(int argc, char** argv) {
         arrayAppend(output, "#endif\n"_s);
 
         const Containers::String filename = Utility::Path::join({*Utility::Path::currentDirectory(), args.value<Containers::StringView>("output"), filePrefix + "TextStyleUniforms.h"});
-        if(!Utility::Path::write(filename, output))
+        if(!writeIfDifferent(filename, output))
             return 1; /* LCOV_EXCL_LINE */
-        Debug{} << "Wrote" << filename;
 
     /* Text layer styles */
     } {
@@ -1647,9 +1658,8 @@ int main(int argc, char** argv) {
         arrayAppend(output, ")\n#endif\n"_s);
 
         const Containers::String filename = Utility::Path::join({*Utility::Path::currentDirectory(), args.value<Containers::StringView>("output"), filePrefix + "TextStyles.h"});
-        if(!Utility::Path::write(filename, output))
+        if(!writeIfDifferent(filename, output))
             return 1; /* LCOV_EXCL_LINE */
-        Debug{} << "Wrote" << filename;
 
     /* Text layer editing styles */
     } {
@@ -1704,9 +1714,8 @@ int main(int argc, char** argv) {
         arrayAppend(output, ")\n#endif\n"_s);
 
         const Containers::String filename = Utility::Path::join({*Utility::Path::currentDirectory(), args.value<Containers::StringView>("output"), filePrefix + "TextEditingStyles.h"});
-        if(!Utility::Path::write(filename, output))
+        if(!writeIfDifferent(filename, output))
             return 1; /* LCOV_EXCL_LINE */
-        Debug{} << "Wrote" << filename;
 
     /* Layout layer styles */
     } {
@@ -1786,9 +1795,8 @@ int main(int argc, char** argv) {
         arrayAppend(output, "#endif\n"_s);
 
         const Containers::String filename = Utility::Path::join({*Utility::Path::currentDirectory(), args.value<Containers::StringView>("output"), filePrefix + "LayoutStyles.h"});
-        if(!Utility::Path::write(filename, output))
+        if(!writeIfDifferent(filename, output))
             return 1; /* LCOV_EXCL_LINE */
-        Debug{} << "Wrote" << filename;
 
     /* Icon to glyph mapping. While it could be done at runtime, it's quite a
        lot of extra code and string data, and not all font plugins implement
@@ -1820,8 +1828,7 @@ int main(int argc, char** argv) {
         arrayAppend(output, "#endif\n"_s);
 
         const Containers::String filename = Utility::Path::join({*Utility::Path::currentDirectory(), args.value<Containers::StringView>("output"), filePrefix + "IconGlyphMapping.h"});
-        if(!Utility::Path::write(filename, output))
+        if(!writeIfDifferent(filename, output))
             return 1; /* LCOV_EXCL_LINE */
-        Debug{} << "Wrote" << filename;
     }
 }

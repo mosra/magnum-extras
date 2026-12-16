@@ -123,6 +123,13 @@ ninja install
 # Relies on __PRETTY_FUNCTION__ showing enum names, which is only since GCC 9+,
 # so it's not run always
 if [ "$UI_CHECK_GENERATE_THEME" != "OFF" ]; then
+    # If nothing changed, this shouldn't produce any files
+    ninja MagnumUi-generate-theme
+    # OTOH, if the file comparison is broken, or if the writing-if-changed code
+    # path is broken, the above may do nothing. Remove the output files and try
+    # again. If everything is correct, this should still not produce any
+    # change.
+    rm ../src/Magnum/Ui/Implementation/theme*.h
     ninja MagnumUi-generate-theme
     git diff --color=always | cat
     git diff-index --exit-code HEAD
