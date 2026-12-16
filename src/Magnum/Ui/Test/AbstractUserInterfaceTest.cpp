@@ -5245,12 +5245,12 @@ void AbstractUserInterfaceTest::animation() {
 
     /* Not valid if the animator instance isn't set yet */
     CORRADE_VERIFY(!ui.isHandleValid(animationHandle1));
-    CORRADE_VERIFY(!ui.isHandleValid(animationHandle1));
+    CORRADE_VERIFY(!ui.isHandleValid(animationHandle2));
 
     /* Valid when is */
     ui.setAnimatorInstance(Utility::move(animator));
     CORRADE_VERIFY(ui.isHandleValid(animationHandle1));
-    CORRADE_VERIFY(ui.isHandleValid(animationHandle1));
+    CORRADE_VERIFY(ui.isHandleValid(animationHandle2));
 
     /* Not valid when removed again */
     ui.animator<Animator>(animatorHandle).remove(animationHandle1);
