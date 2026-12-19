@@ -69,15 +69,15 @@ struct LabelTest: WidgetTester {
     void setIcon();
     void setIconFromText();
     void setIconFromEmpty();
-    void setIconEmpty();
-    void setIconEmptyFromText();
+    void setIconToNone();
+    void setIconToNoneFromText();
 
     void setText();
     void setTextTextProperties();
     void setTextFromIcon();
     void setTextFromEmpty();
-    void setTextEmpty();
-    void setTextEmptyFromIcon();
+    void setTextToEmpty();
+    void setTextToEmptyFromIcon();
 
     void setIconTextInvalid();
 };
@@ -222,15 +222,15 @@ LabelTest::LabelTest() {
         &LabelTest::setIcon,
         &LabelTest::setIconFromText,
         &LabelTest::setIconFromEmpty,
-        &LabelTest::setIconEmpty,
-        &LabelTest::setIconEmptyFromText,
+        &LabelTest::setIconToNone,
+        &LabelTest::setIconToNoneFromText,
 
         &LabelTest::setText,
         &LabelTest::setTextTextProperties,
         &LabelTest::setTextFromIcon,
         &LabelTest::setTextFromEmpty,
-        &LabelTest::setTextEmpty,
-        &LabelTest::setTextEmptyFromIcon,
+        &LabelTest::setTextToEmpty,
+        &LabelTest::setTextToEmptyFromIcon,
 
         &LabelTest::setIconTextInvalid
     }, &WidgetTester::setup,
@@ -763,7 +763,7 @@ void LabelTest::setIconFromEmpty() {
     CORRADE_COMPARE(ui.textLayer().glyphCount(label.textData()), 1);
 }
 
-void LabelTest::setIconEmpty() {
+void LabelTest::setIconToNone() {
     Label label{Anchor{root, {}, {16, 32}}, Icon::No, LabelStyle::Primary};
     CORRADE_COMPARE(label.icon(), Icon::No);
     CORRADE_VERIFY(ui.isHandleValid(label.textData()));
@@ -776,7 +776,7 @@ void LabelTest::setIconEmpty() {
     CORRADE_COMPARE(ui.textLayer().usedCount(), 0);
 }
 
-void LabelTest::setIconEmptyFromText() {
+void LabelTest::setIconToNoneFromText() {
     Label label{Anchor{root, {}, {16, 32}}, "hello", LabelStyle::Default};
     CORRADE_COMPARE(label.icon(), Icon::None);
     CORRADE_VERIFY(ui.isHandleValid(label.textData()));
@@ -832,7 +832,7 @@ void LabelTest::setTextFromEmpty() {
     CORRADE_COMPARE(ui.textLayer().glyphCount(label.textData()), 11);
 }
 
-void LabelTest::setTextEmpty() {
+void LabelTest::setTextToEmpty() {
     Label label{Anchor{root, {}, {16, 32}}, "hello", LabelStyle::Default};
     CORRADE_VERIFY(ui.isHandleValid(label.textData()));
     CORRADE_COMPARE(ui.textLayer().usedCount(), 1);
@@ -844,7 +844,7 @@ void LabelTest::setTextEmpty() {
     CORRADE_COMPARE(ui.textLayer().usedCount(), 0);
 }
 
-void LabelTest::setTextEmptyFromIcon() {
+void LabelTest::setTextToEmptyFromIcon() {
     Label label{Anchor{root, {}, {16, 32}}, Icon::No, LabelStyle::Info};
     CORRADE_COMPARE(label.icon(), Icon::No);
     CORRADE_VERIFY(ui.isHandleValid(label.textData()));

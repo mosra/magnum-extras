@@ -73,14 +73,14 @@ struct ButtonTest: WidgetTester {
 
     void setIcon();
     void setIconFromTextOnly();
-    void setIconEmpty();
-    void setIconEmptyFromTextOnly();
+    void setIconToNone();
+    void setIconToNoneFromTextOnly();
 
     void setText();
     void setTextTextProperties();
     void setTextFromIconOnly();
-    void setTextEmpty();
-    void setTextEmptyFromIconOnly();
+    void setTextToEmpty();
+    void setTextToEmptyFromIconOnly();
 };
 
 using namespace Math::Literals;
@@ -211,14 +211,14 @@ ButtonTest::ButtonTest() {
     addTests<ButtonTest>({
         &ButtonTest::setIcon,
         &ButtonTest::setIconFromTextOnly,
-        &ButtonTest::setIconEmpty,
-        &ButtonTest::setIconEmptyFromTextOnly,
+        &ButtonTest::setIconToNone,
+        &ButtonTest::setIconToNoneFromTextOnly,
 
         &ButtonTest::setText,
         &ButtonTest::setTextTextProperties,
         &ButtonTest::setTextFromIconOnly,
-        &ButtonTest::setTextEmpty,
-        &ButtonTest::setTextEmptyFromIconOnly
+        &ButtonTest::setTextToEmpty,
+        &ButtonTest::setTextToEmptyFromIconOnly
     }, &WidgetTester::setup,
        &WidgetTester::teardown);
 }
@@ -940,7 +940,7 @@ void ButtonTest::setIconFromTextOnly() {
     CORRADE_VERIFY(ui.isHandleValid(button.textData()));
 }
 
-void ButtonTest::setIconEmpty() {
+void ButtonTest::setIconToNone() {
     Button button{Anchor{root, {}, {16, 32}}, Icon::No};
     CORRADE_COMPARE(button.icon(), Icon::No);
     CORRADE_VERIFY(ui.isHandleValid(button.iconData()));
@@ -953,7 +953,7 @@ void ButtonTest::setIconEmpty() {
     CORRADE_COMPARE(ui.textLayer().usedCount(), 0);
 }
 
-void ButtonTest::setIconEmptyFromTextOnly() {
+void ButtonTest::setIconToNoneFromTextOnly() {
     Button button{Anchor{root, {}, {16, 32}}, "hello"};
     CORRADE_COMPARE(button.icon(), Icon::None);
     CORRADE_COMPARE(button.iconData(), DataHandle::Null);
@@ -999,7 +999,7 @@ void ButtonTest::setTextFromIconOnly() {
     CORRADE_VERIFY(ui.isHandleValid(button.iconData()));
 }
 
-void ButtonTest::setTextEmpty() {
+void ButtonTest::setTextToEmpty() {
     Button button{Anchor{root, {}, {16, 32}}, "hello"};
     CORRADE_VERIFY(ui.isHandleValid(button.textData()));
     CORRADE_COMPARE(ui.textLayer().usedCount(), 1);
@@ -1010,7 +1010,7 @@ void ButtonTest::setTextEmpty() {
     CORRADE_COMPARE(ui.textLayer().usedCount(), 0);
 }
 
-void ButtonTest::setTextEmptyFromIconOnly() {
+void ButtonTest::setTextToEmptyFromIconOnly() {
     Button button{Anchor{root, {}, {16, 32}}, Icon::No};
     CORRADE_COMPARE(button.textData(), DataHandle::Null);
     CORRADE_COMPARE(ui.textLayer().usedCount(), 1);
