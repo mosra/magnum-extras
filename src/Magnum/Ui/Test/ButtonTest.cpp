@@ -482,6 +482,9 @@ void ButtonTest::constructTextOnlyStateless() {
 }
 
 void ButtonTest::constructTextOnlyTextProperties() {
+    /* All other properties are verified in constructTextOnly() above, check
+       just that it propagates all arguments properly */
+
     Button button1{Anchor{root, {}, {32, 16}}, "hello!",
         TextProperties{}.setScript(Text::Script::Braille),
         ButtonStyle::Info};
@@ -499,24 +502,14 @@ void ButtonTest::constructTextOnlyTextProperties() {
     CORRADE_COMPARE(button2.style(), ButtonStyle::Info);
     CORRADE_COMPARE(button1.icon(), Icon::None);
     CORRADE_COMPARE(button2.icon(), Icon::None);
-
-    CORRADE_VERIFY(ui.isHandleValid(button1.backgroundData()));
-    CORRADE_VERIFY(ui.isHandleValid(button2.backgroundData()));
-    CORRADE_COMPARE(button1.iconData(), DataHandle::Null);
-    CORRADE_COMPARE(button2.iconData(), DataHandle::Null);
-    CORRADE_VERIFY(ui.isHandleValid(button1.textData()));
-    CORRADE_VERIFY(ui.isHandleValid(button2.textData()));
     /* Multiplied by 6 because of the Braille script */
     CORRADE_COMPARE(ui.textLayer().glyphCount(button1.textData()), 6*6);
     CORRADE_COMPARE(ui.textLayer().glyphCount(button2.textData()), 6*6);
-
-    /* Can only verify that the layout data were created, they're not saved */
-    CORRADE_COMPARE(ui.layoutLayer().usedCount(), 2);
 }
 
 void ButtonTest::constructTextOnlyTextPropertiesNonOwned() {
-    /* All the properties are verified in constructTextOnlyTextProperties()
-       above, check just that it propagates all arguments properly */
+    /* All other properties are verified in constructTextOnly() above, check
+       just that it propagates all arguments properly */
 
     Button button1{NonOwned, Anchor{root, {}, {32, 16}}, "hello!",
         TextProperties{}.setScript(Text::Script::Braille),
@@ -648,6 +641,9 @@ void ButtonTest::constructIconTextStateless() {
 }
 
 void ButtonTest::constructIconTextTextProperties() {
+    /* All other properties are verified in constructIconText() above, check
+       just that it propagates all arguments properly */
+
     Button button{Anchor{root, {}, {32, 16}}, Icon::No, "bye!",
         TextProperties{}.setScript(Text::Script::Braille),
         ButtonStyle::Warning};
@@ -657,22 +653,15 @@ void ButtonTest::constructIconTextTextProperties() {
 
     CORRADE_COMPARE(button.style(), ButtonStyle::Warning);
     CORRADE_COMPARE(button.icon(), Icon::No);
-
-    CORRADE_VERIFY(ui.isHandleValid(button.backgroundData()));
-    CORRADE_VERIFY(ui.isHandleValid(button.iconData()));
     /* Not multiplied as it goes directly, without the shaper */
     CORRADE_COMPARE(ui.textLayer().glyphCount(button.iconData()), 1);
-    CORRADE_VERIFY(ui.isHandleValid(button.textData()));
     /* Multiplied by 6 because of the Braille script */
     CORRADE_COMPARE(ui.textLayer().glyphCount(button.textData()), 4*6);
-
-    /* Can only verify that the layout data were created, they're not saved */
-    CORRADE_COMPARE(ui.layoutLayer().usedCount(), 1);
 }
 
 void ButtonTest::constructIconTextTextPropertiesNonOwned() {
-    /* All the properties are verified in constructIconTextTextProperties()
-       above, check just that it propagates all arguments properly */
+    /* All other properties are verified in constructIconText() above, check
+       just that it propagates all arguments properly */
 
     Button button{NonOwned, Anchor{root, {}, {32, 16}}, Icon::No, "bye!",
         TextProperties{}.setScript(Text::Script::Braille),

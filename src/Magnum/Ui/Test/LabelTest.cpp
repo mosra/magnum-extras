@@ -383,6 +383,9 @@ void LabelTest::constructTextStateless() {
 }
 
 void LabelTest::constructTextTextProperties() {
+    /* All other properties are verified in constructText() above, check just
+       that it propagates all arguments properly */
+
     Label label{Anchor{root, {}, {32, 16}}, "hello!",
         TextProperties{}.setScript(Text::Script::Braille),
         LabelStyle::Info};
@@ -391,20 +394,15 @@ void LabelTest::constructTextTextProperties() {
     CORRADE_COMPARE(ui.nodeSize(label), (Vector2{32, 16}));
     CORRADE_VERIFY(label.isOwned());
 
-    CORRADE_VERIFY(!label.hasDataBinding());
     CORRADE_COMPARE(label.style(), LabelStyle::Info);
     CORRADE_COMPARE(label.icon(), Icon::None);
-
-    CORRADE_VERIFY(ui.isHandleValid(label.textData()));
-    CORRADE_VERIFY(ui.isHandleValid(label.layoutData()));
-    CORRADE_COMPARE(label.dataBindingData(), DataHandle::Null);
     /* Multiplied by 6 because of the Braille script */
     CORRADE_COMPARE(ui.textLayer().glyphCount(label.textData()), 6*6);
 }
 
 void LabelTest::constructTextTextPropertiesNonOwned() {
-    /* All the properties are verified in constructTextTextProperties() above,
-       check just that it propagates all arguments properly */
+    /* All other properties are verified in constructText() above, check just
+       that it propagates all arguments properly */
 
     Label label{NonOwned, Anchor{root, {}, {32, 16}}, "hello!",
         TextProperties{}.setScript(Text::Script::Braille),
@@ -415,6 +413,7 @@ void LabelTest::constructTextTextPropertiesNonOwned() {
     CORRADE_VERIFY(!label.isOwned());
 
     CORRADE_COMPARE(label.style(), LabelStyle::Info);
+    CORRADE_COMPARE(label.icon(), Icon::None);
     /* Multiplied by 6 because of the Braille script */
     CORRADE_COMPARE(ui.textLayer().glyphCount(label.textData()), 6*6);
 }
