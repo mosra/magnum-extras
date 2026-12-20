@@ -1101,8 +1101,7 @@ void dark(Containers::ArrayView<Ui::BaseLayerStyleUniform> baseUniforms, Contain
                    BaseStyle::RadioButtonDisabled})
         baseUniforms[Int(i)].setColor({0x5b9dd9_rgbf, 0.4f*disabledOpacity});
 
-    /* The checkbox icon is on the left, and the text is aligned to it with
-       padding on the left to fit the icon */
+    /* The checkbox icon is on the left, ... */
     for(auto&& i: {TextStyle::Checkbox,
                    TextStyle::CheckboxPressed,
                    TextStyle::CheckboxHovered,
@@ -1110,7 +1109,6 @@ void dark(Containers::ArrayView<Ui::BaseLayerStyleUniform> baseUniforms, Contain
                    TextStyle::CheckboxDisabled}) {
         textStyles[Int(i)].alignment = Text::Alignment::MiddleLeft;
         textStyles[Int(i)].font = TextFont::Icon;
-        textStyles[Int(i)].padding = {0.0f, 0.0f, 0.0f, 0.0f};
     }
     /* Pressed checkbox shifts down by 1 unit, same as a button */
     for(auto&& i: {BaseStyle::Checkbox,
@@ -1134,6 +1132,8 @@ void dark(Containers::ArrayView<Ui::BaseLayerStyleUniform> baseUniforms, Contain
         textStyles[Int(i)].alignment = Text::Alignment::MiddleLeft;
         textStyles[Int(i)].font = TextFont::Main;
     }
+    /* ... the text is aligned to the checkbox icon with padding on the left to
+      fit the icon */
     for(auto&& i: {TextStyle::CheckboxLabel,
                    TextStyle::CheckboxLabelDisabled})
         textStyles[Int(i)].padding = {checkboxIconSize + checkboxIconGap, 0.0f, 0.0f, 0.0f};
@@ -1229,6 +1229,9 @@ void dark(Containers::ArrayView<Ui::BaseLayerStyleUniform> baseUniforms, Contain
         layoutStyles[Int(i)].minSize = {16.0f, 32.0f};
     layoutStyles[Int(LayoutStyle::ScrollbarY)].margin.w() = 6.0f;
     layoutStyles[Int(LayoutStyle::ScrollbarThumbY)].minSize = {16.0f, 21.0f};
+    /* LayoutStyle::ScrollArea, ScrollAreaView{,OnlyX,OnlyY} have nothing
+       defined here, those are placeholders for use by other themes that might
+       for example want to put scrollbars next to the view instead of over */
 
     /* Panel --------------------------------------------------------------- */
 
