@@ -61,6 +61,10 @@ enum class Icon: UnsignedInt {
      */
     RadioButton,
 
+    Close,      /**< Close */
+    Up,         /**< Up */
+    Down        /**< Down */
+
     /* Make sure to update IconCount in Ui/AbstractTheme.hpp when adding new
        icons as otherwise attempting to use them will cause an OOB assert. */
 };

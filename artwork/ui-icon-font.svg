@@ -25,13 +25,13 @@
      inkscape:document-units="px"
      inkscape:zoom="0.71268239"
      inkscape:cx="193.63464"
-     inkscape:cy="344.47322"
+     inkscape:cy="232.22126"
      inkscape:window-width="1920"
      inkscape:window-height="1031"
      inkscape:window-x="0"
      inkscape:window-y="0"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer4"
+     inkscape:current-layer="layer1"
      showgrid="false">
     <sodipodi:guide
        position="0,512"
@@ -107,6 +107,21 @@
          unicode=""
          id="glyph9"
          d="m 256,400 c -79.529,0 -144,-64.471 -144,-144 0,-79.529 64.471,-144 144,-144 79.529,0 144,64.471 144,144 0,79.529 -64.471,144 -144,144 z" />
+      <glyph
+         glyph-name="Close"
+         unicode=""
+         id="glyph2"
+         d="m 74,462 a 24,24 0 0 1 -6.210938,-0.81836 24,24 0 0 1 -10.759765,-6.21094 24,24 0 0 1 0,-33.9414 L 222.05859,256 57.029297,90.9707 a 24,24 0 0 1 0,-33.9414 24,24 0 0 1 33.941406,0 L 256,222.05859 421.0293,57.0293 a 24,24 0 0 1 33.9414,0 24,24 0 0 1 0,33.9414 L 289.94141,256 454.9707,421.0293 a 24,24 0 0 1 0,33.9414 24,24 0 0 1 -23.18164,6.21094 24,24 0 0 1 -10.75976,-6.21094 L 256,289.94141 90.970703,454.9707 A 24,24 0 0 1 74,462 Z" />
+      <glyph
+         glyph-name="Up"
+         unicode=""
+         id="glyph23"
+         d="M 249.78906,370.18164 A 24.0024,24.0024 0 0 1 239.0293,363.9707 l -182.000003,-182 a 24,24 0 0 1 0,-33.9414 24,24 0 0 1 33.941406,0 L 256,313.05859 421.0293,148.0293 a 24,24 0 0 1 33.9414,0 24,24 0 0 1 0,33.9414 l -182,182 a 24.0024,24.0024 0 0 1 -23.18164,6.21094 z" />
+      <glyph
+         glyph-name="Down"
+         unicode=""
+         id="glyph24"
+         d="m 67.789062,370.18164 a 24,24 0 0 1 -10.759765,-6.21094 24,24 0 0 1 0,-33.9414 l 182.000003,-182 a 24.0024,24.0024 0 0 1 33.9414,0 l 182,182 a 24,24 0 0 1 0,33.9414 24,24 0 0 1 -33.9414,0 L 256,198.94141 90.970703,363.9707 a 24,24 0 0 1 -23.181641,6.21094 z" />
     </font>
   </defs>
   <g
@@ -124,6 +139,17 @@
          style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;stroke-linecap:round;stroke-linejoin:round;stroke-dashoffset:0.265;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
          d="m 498.35937,58.65625 a 16,16 0 0 0 -14.88476,5.869141 L 205.45703,414.26758 26.685547,253.88477 a 16,16 0 0 0 -22.5957033,1.2246 16,16 0 0 0 1.2246094,22.59375 L 196.72852,449.42969 a 16.0016,16.0016 0 0 0 23.20898,-1.95313 L 508.52539,84.4375 a 16,16 0 0 0 -2.56836,-22.480469 16,16 0 0 0 -7.59766,-3.300781 z"
          id="path1" />
+    </g>
+    <g
+       inkscape:groupmode="layer"
+       id="layer10"
+       inkscape:label="-  Up"
+       style="display:none"
+       sodipodi:insensitive="true">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;stroke-linecap:round;stroke-linejoin:round;stroke-dashoffset:0.265;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 249.78906,141.81836 a 24.0024,24.0024 0 0 0 -10.75976,6.21094 l -182.000003,182 a 24,24 0 0 0 0,33.9414 24,24 0 0 0 33.941406,0 L 256,198.94141 421.0293,363.9707 a 24,24 0 0 0 33.9414,0 24,24 0 0 0 0,-33.9414 l -182,-182 a 24.0024,24.0024 0 0 0 -23.18164,-6.21094 z"
+         id="path25" />
     </g>
     <g
        inkscape:groupmode="layer"
@@ -156,35 +182,39 @@
     </g>
     <g
        inkscape:groupmode="layer"
-       id="layer4"
-       inkscape:label="-  Checkbox"
+       id="layer11"
+       inkscape:label="-  Down"
+       style="display:none"
+       sodipodi:insensitive="true">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;stroke-linecap:round;stroke-linejoin:round;stroke-dashoffset:0.265;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 67.789062,141.81836 a 24,24 0 0 0 -10.759765,6.21094 24,24 0 0 0 0,33.9414 l 182.000003,182 a 24.0024,24.0024 0 0 0 33.9414,0 l 182,-182 a 24,24 0 0 0 0,-33.9414 24,24 0 0 0 -33.9414,0 L 256,313.05859 90.970703,148.0293 a 24,24 0 0 0 -23.181641,-6.21094 z"
+         id="path26" />
+    </g>
+    <g
+       inkscape:groupmode="layer"
+       id="layer9"
+       inkscape:label="-  Close"
        style="display:inline">
       <path
-         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;stroke-linecap:round;stroke-linejoin:round;stroke-dashoffset:0.265;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+         id="path18"
+         style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;stroke-linecap:round;stroke-linejoin:round;stroke-dashoffset:0.265;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
+         d="m 74,50 a 24,24 0 0 0 -6.210938,0.818359 24,24 0 0 0 -10.759765,6.210938 24,24 0 0 0 0,33.941406 L 222.05859,256 57.029297,421.0293 a 24,24 0 0 0 0,33.9414 24,24 0 0 0 33.941406,0 L 256,289.94141 421.0293,454.9707 a 24,24 0 0 0 33.9414,0 24,24 0 0 0 0,-33.9414 L 289.94141,256 454.9707,90.970703 a 24,24 0 0 0 0,-33.941406 24,24 0 0 0 -23.18164,-6.210938 24,24 0 0 0 -10.75976,6.210938 L 256,222.05859 90.970703,57.029297 A 24,24 0 0 0 74,50 Z" />
+    </g>
+    <g
+       inkscape:groupmode="layer"
+       id="layer4"
+       inkscape:label="-  Checkbox"
+       style="display:none"
+       sodipodi:insensitive="true">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;opacity:1;vector-effect:none;stroke-linecap:round;stroke-linejoin:round;stroke-dashoffset:0.265;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
          d="m 417.05859,100.88867 a 32,32 0 0 0 -21.4707,11.78321 L 218.79102,333.02539 112.71289,238.73437 a 32,32 0 0 0 -45.177734,2.65821 32,32 0 0 0 2.658203,45.17773 L 201.42969,403.2207 a 32.0032,32.0032 0 0 0 46.21875,-3.89258 L 445.50586,152.72266 a 32,32 0 0 0 -4.93359,-44.98438 32,32 0 0 0 -23.51368,-6.84961 z"
          id="path8" />
       <path
          d=""
          id="path11" />
     </g>
-  </g>
-  <g
-     inkscape:groupmode="layer"
-     id="g6"
-     inkscape:label="No"
-     style="display:none"
-     sodipodi:insensitive="true">
-    <path
-       d=""
-       id="path4" />
-    <path
-       style="font-variation-settings:normal;display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:32;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000"
-       d="M 66,65.999997 446,446"
-       id="path5" />
-    <path
-       style="font-variation-settings:normal;display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:32;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000"
-       d="M 446,65.999997 66,446"
-       id="path6" />
   </g>
   <g
      inkscape:groupmode="layer"
@@ -200,14 +230,40 @@
   </g>
   <g
      inkscape:groupmode="layer"
-     id="layer3"
-     inkscape:label="Checkbox"
-     style="display:none">
+     id="g16"
+     inkscape:label="Close"
+     style="display:none"
+     sodipodi:insensitive="true">
     <path
-       style="font-variation-settings:normal;display:inline;opacity:1;fill:none;fill-opacity:1;stroke:#000000;stroke-width:64;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000;stop-opacity:1"
-       d="M 91.453523,262.6526 222.68861,379.30277 420.54648,132.69798"
-       id="path10"
-       sodipodi:nodetypes="ccc" />
+       style="font-variation-settings:normal;display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:48;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000"
+       d="M 74,73.999998 438,438"
+       id="path15" />
+    <path
+       style="font-variation-settings:normal;display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:48;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000"
+       d="M 438,73.999998 74,438"
+       id="path16" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="g21"
+     inkscape:label="Up"
+     style="display:none"
+     sodipodi:insensitive="true">
+    <path
+       style="font-variation-settings:normal;fill:none;fill-opacity:1;stroke:#000000;stroke-width:48;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000"
+       d="m 74,346.9995 182,-182 182,182"
+       id="path22" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="g23"
+     inkscape:label="Down"
+     style="display:none"
+     sodipodi:insensitive="true">
+    <path
+       style="font-variation-settings:normal;fill:none;fill-opacity:1;stroke:#000000;stroke-width:48;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000"
+       d="m 74,165.00049 182,182 182,-182"
+       id="path23" />
   </g>
   <g
      inkscape:groupmode="layer"
@@ -216,17 +272,38 @@
      style="display:none"
      sodipodi:insensitive="true">
     <circle
-       style="fill:none;fill-opacity:1;stroke:#000000;stroke-width:32;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1"
-       id="path13"
-       cx="256"
-       cy="256"
-       r="192" />
-    <circle
        style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:32;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1"
        id="circle13"
        cx="256"
        cy="256"
        r="144" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer3"
+     inkscape:label="Checkbox"
+     style="display:none"
+     sodipodi:insensitive="true">
+    <path
+       style="font-variation-settings:normal;display:inline;opacity:1;fill:none;fill-opacity:1;stroke:#000000;stroke-width:64;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000;stop-opacity:1"
+       d="M 91.453523,262.6526 222.68861,379.30277 420.54648,132.69798"
+       id="path10"
+       sodipodi:nodetypes="ccc" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="g6"
+     inkscape:label="No"
+     style="display:none"
+     sodipodi:insensitive="true">
+    <path
+       style="font-variation-settings:normal;display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:32;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000"
+       d="M 66,65.999997 446,446"
+       id="path5" />
+    <path
+       style="font-variation-settings:normal;display:inline;fill:none;fill-opacity:1;stroke:#000000;stroke-width:32;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0.265;stroke-opacity:1;stop-color:#000000"
+       d="M 446,65.999997 66,446"
+       id="path6" />
   </g>
   <g
      inkscape:groupmode="layer"

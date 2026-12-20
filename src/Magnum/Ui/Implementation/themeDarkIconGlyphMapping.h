@@ -33,4 +33,7 @@ _c(3) /* Yes */
 _c(4) /* No */
 _c(5) /* Checkbox */
 _c(6) /* RadioButton */
+_c(7) /* Close */
+_c(8) /* Up */
+_c(9) /* Down */
 #endif

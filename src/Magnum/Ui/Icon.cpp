@@ -41,6 +41,9 @@ Debug& operator<<(Debug& debug, const Icon value) {
         _c(No)
         _c(Checkbox)
         _c(RadioButton)
+        _c(Close)
+        _c(Up)
+        _c(Down)
         #undef _c
         /* LCOV_EXCL_STOP */
     }
