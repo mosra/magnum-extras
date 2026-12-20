@@ -54,6 +54,12 @@ animations in certain style transitions and an animated cursor in text editing
 fields. In comparison, for a distraction-less behavior,
 @ref Feature::EssentialAnimations is just the text editing cursor alone,
 blinking without any smooth transition.
+
+@section Ui-DarkTheme-background-blur Background blur
+
+By default the theme doesn't perform background blur to make the initial UI
+setup easier. To have backgrounds blurred, enable @ref Feature::BackgroundBlur
+together with @ref Ui-AbstractUserInterface-compositing "set up the application for compositing".
 */
 class MAGNUM_UI_EXPORT DarkTheme: public AbstractTheme {
     public:
@@ -89,6 +95,15 @@ class MAGNUM_UI_EXPORT DarkTheme: public AbstractTheme {
              * compared to this flag not enabled.
              */
             Animations = EssentialAnimations|(1 << 1),
+
+            /**
+             * Enable blur for window backgrounds.
+             *
+             * Note that the application needs to be @ref Ui-AbstractUserInterface-compositing "set up for compositing"
+             * in order to have anything rendered at all when this flag is
+             * enabled.
+             */
+            BackgroundBlur = 1 << 2,
         };
 
         /**
@@ -106,6 +121,13 @@ class MAGNUM_UI_EXPORT DarkTheme: public AbstractTheme {
 
     private:
         MAGNUM_UI_LOCAL ThemeFeatures doFeatures() const override;
+
+        MAGNUM_UI_LOCAL UnsignedInt doBackgroundLayerStyleUniformCount() const override;
+        MAGNUM_UI_LOCAL UnsignedInt doBackgroundLayerStyleCount() const override;
+        MAGNUM_UI_LOCAL UnsignedInt doBackgroundLayerDynamicStyleCount() const override;
+        MAGNUM_UI_LOCAL BaseLayerSharedFlags doBackgroundLayerFlags() const override;
+        MAGNUM_UI_LOCAL UnsignedInt doBackgroundLayerBlurRadius(const Vector2& uiSize, const Vector2i& framebufferSize) const override;
+        MAGNUM_UI_LOCAL Float doBackgroundLayerBlurCutoff() const override;
 
         MAGNUM_UI_LOCAL UnsignedInt doBaseLayerStyleUniformCount() const override;
         MAGNUM_UI_LOCAL UnsignedInt doBaseLayerStyleCount() const override;

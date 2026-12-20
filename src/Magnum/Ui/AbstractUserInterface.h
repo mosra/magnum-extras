@@ -402,10 +402,11 @@ visual change and thus there's no need to redraw anything.
 
 @section Ui-AbstractUserInterface-animations Setup for UI animations
 
-In order to have animations working, @ref advanceAnimations() needs to be
-called right before @ref draw(). The UI library itself doesn't have any notion
-of current time and the time is meant to be passed externally instead, which
-allows for more flexibility especially when testing and debugging animations.
+The UI can optionally animate various actions and style transitions. In order
+to have animations working, @ref advanceAnimations() needs to be called right
+before @ref draw(). The UI library itself doesn't have any notion of current
+time and the time is meant to be passed externally instead, which allows for
+more flexibility especially when testing and debugging animations.
 
 The time value can be either absolute or relative to the application start, but
 it should be coming from a monotonic clock as the internal animation logic
@@ -447,6 +448,20 @@ a blinking cursor in text input fields. The builtin theme has more animation
 options, see @ref Ui-DarkTheme-animations for details.
 
 @snippet Ui-sdl2.cpp AbstractUserInterface-animations-theme-features
+
+@section Ui-AbstractUserInterface-compositing Setup for UI compositing
+
+Besides animations, another opt-in feature is blurred backgrounds in certain
+widgets. This is enabled using @ref DarkTheme::Feature::BackgroundBlur and you
+need to adapt the draw event to use a compositing framebuffer instead of
+@ref GL::defaultFramebuffer so it can be internally read back for blurring.
+Any contents drawn before the UI will get blurred as well, and afterwards you
+need to blit it back to the default framebuffer:
+
+@snippet Ui-sdl2.cpp AbstractUserInterface-compositing
+
+More information about compositing is in the @ref RendererGL class
+documentation.
 
 @section Ui-AbstractUserInterface-widgets Concept of a high-level widget
 

@@ -139,6 +139,7 @@ Debug& operator<<(Debug& debug, const DarkTheme::Feature value) {
         #define _c(value) case DarkTheme::Feature::value: return debug << "::" #value;
         _c(EssentialAnimations)
         _c(Animations)
+        _c(BackgroundBlur)
         #undef _c
         /* LCOV_EXCL_STOP */
     }
@@ -151,6 +152,7 @@ Debug& operator<<(Debug& debug, const DarkTheme::Features value) {
         DarkTheme::Feature::Animations,
         /* Implied by Animations, has to be after */
         DarkTheme::Feature::EssentialAnimations,
+        DarkTheme::Feature::BackgroundBlur,
     });
 }
 
@@ -285,6 +287,7 @@ DarkTheme::DarkTheme(const Features features): _features{features} {}
 ThemeFeatures DarkTheme::doFeatures() const {
     return
         ThemeFeature::DataLayer|
+        (_features >= Feature::BackgroundBlur ? ThemeFeature::BackgroundLayer : ThemeFeatures{})|
         ThemeFeature::BaseLayer|
         ThemeFeature::TextLayer|
         ThemeFeature::EventLayer|
@@ -294,7 +297,35 @@ ThemeFeatures DarkTheme::doFeatures() const {
         /* Essential animations are currently just (text layer) cursor
            blinking */
         (_features >= Feature::Animations ? ThemeFeature::BaseLayerAnimations|ThemeFeature::TextLayerAnimations : ThemeFeatures{})|
+        (_features >= (Feature::Animations|Feature::BackgroundBlur) ? ThemeFeature::BackgroundLayerAnimations : ThemeFeatures{})|
         (_features >= Feature::EssentialAnimations ? ThemeFeature::TextLayerAnimations : ThemeFeatures{});
+}
+
+UnsignedInt DarkTheme::doBackgroundLayerStyleUniformCount() const {
+    /** @todo make a separate background style with less items */
+    return Containers::arraySize(BaseStyleUniformsDark);
+}
+
+UnsignedInt DarkTheme::doBackgroundLayerStyleCount() const {
+    /** @todo make a separate background style with less items */
+    return Containers::arraySize(BaseStyleUniformsDark);
+}
+
+UnsignedInt DarkTheme::doBackgroundLayerDynamicStyleCount() const {
+    return _features >= Feature::Animations ? 10 : 0;
+}
+
+BaseLayerSharedFlags DarkTheme::doBackgroundLayerFlags() const {
+    return BaseLayerSharedFlag::BackgroundBlur;
+}
+
+UnsignedInt DarkTheme::doBackgroundLayerBlurRadius(const Vector2& uiSize, const Vector2i& framebufferSize) const {
+    return Math::min(16*Int((Vector2{framebufferSize}/uiSize).max()), 31);
+}
+
+Float DarkTheme::doBackgroundLayerBlurCutoff() const {
+    /* Larger to reduce sample count */
+    return 2.0f/255.0f;
 }
 
 UnsignedInt DarkTheme::doBaseLayerStyleUniformCount() const {
@@ -346,6 +377,37 @@ UnsignedInt DarkTheme::doLayoutLayerStyleCount() const {
 }
 
 bool DarkTheme::doApply(UserInterface& ui, const ThemeFeatures features, PluginManager::Manager<Text::AbstractFont>* fontManager) const {
+    /* Background layer style */
+    /** @todo make a separate background style with less items */
+    if(features >= ThemeFeature::BackgroundLayer) {
+        ui.backgroundLayer().shared()
+            .setStyle(
+                BaseCommonStyleUniformDark,
+                BaseStyleUniformsDark,
+                BaseStyleUniformMappingDark,
+                BaseStylePaddingsDark)
+            .setStyleTransition<BaseStyle,
+                Implementation::styleTransitionToInactiveOut,
+                Implementation::styleTransitionToInactiveOver,
+                Implementation::styleTransitionToFocusedOut,
+                Implementation::styleTransitionToFocusedOver,
+                Implementation::styleTransitionToPressedOut,
+                Implementation::styleTransitionToPressedOver,
+                Implementation::styleTransitionToDisabled>();
+    }
+
+    /* Animations for the background layer. Advertised only if they were
+       enabled during construction. */
+    /** @todo make a separate background style with less items */
+    if(features >= ThemeFeature::BackgroundLayerAnimations) {
+        CORRADE_INTERNAL_ASSERT(_features >= Feature::Animations);
+        ui.backgroundLayer().shared().setStyleAnimation<BaseStyle,
+            nullptr,
+            Implementation::styleAnimationOnLeaveBlurRelease,
+            nullptr,
+            nullptr>();
+    }
+
     /* Base layer style */
     if(features >= ThemeFeature::BaseLayer) {
         ui.baseLayer().shared()

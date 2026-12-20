@@ -67,6 +67,8 @@ struct ThemeTest: TestSuite::Tester {
     void debugFeatures();
     void debugFeaturesSupersets();
 
+    /* Right now, the base and background layer contain exactly the same styles
+       so the background layer isn't tested separately */
     void baseStyleDark();
     void textStyleDark();
     void layoutStyleDark();
@@ -129,6 +131,19 @@ const struct {
 } ApplyData[]{
     {"data layer", {},
         ThemeFeature::DataLayer, 1.0f, 0.0f},
+    {"background layer only, blur enabled",
+        DarkTheme::Feature::BackgroundBlur,
+        ThemeFeature::BackgroundLayer, 1.0f, 0.0f},
+    {"background layer, blur enabled, animations enabled but not applied",
+        DarkTheme::Feature::Animations|DarkTheme::Feature::BackgroundBlur,
+        ThemeFeature::BackgroundLayer, 1.0f, 0.0f},
+    /* There are currently no essential animations in background BaseLayer */
+    {"background layer + background layer animations, blur enabled",
+        DarkTheme::Feature::Animations|DarkTheme::Feature::BackgroundBlur,
+        ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations, 1.0f, 0.0f},
+    {"background layer animations only, blur enabled",
+        DarkTheme::Feature::Animations|DarkTheme::Feature::BackgroundBlur,
+        ThemeFeature::BackgroundLayerAnimations, 1.0f, 0.0f},
     {"base layer only", {},
         ThemeFeature::BaseLayer, 1.0f, 0.0f},
     {"base layer, animations enabled but not applied",
@@ -163,8 +178,10 @@ const struct {
         ThemeFeature::SnapLayouter, 1.0f, 0.0f},
     {"generic layouter", {},
         ThemeFeature::GenericLayouter, 1.0f, 0.0f},
+    {"everything except opt-in features", {},
+        ~ThemeFeatures{}, 1.0f, 16.0f*2},
     {"everything",
-        DarkTheme::Feature::Animations,
+        DarkTheme::Feature::Animations|DarkTheme::Feature::BackgroundBlur,
         ~ThemeFeatures{}, 1.0f, 16.0f*2},
     {"text layer, 0.625x DPI scaling", {},
         ThemeFeature::TextLayer, 0.625f, 10.0f*2},
@@ -613,11 +630,16 @@ void ThemeTest::apply() {
         } {}
 
         void doSetStyle(const BaseLayerCommonStyleUniform&, Containers::ArrayView<const BaseLayerStyleUniform>) override {}
-    } baseLayerShared;
+    } backgroundLayerShared,
+      baseLayerShared;
 
     struct TestBaseLayer: BaseLayer {
         explicit TestBaseLayer(LayerHandle handle, Shared& shared): BaseLayer{handle, shared} {}
     };
+    if(data.themeFeatures >= DarkTheme::Feature::BackgroundBlur) {
+        ui.setBackgroundLayerInstance(Containers::pointer<TestBaseLayer>(ui.createLayer(), backgroundLayerShared));
+        ui.setBackgroundLayerStyleAnimatorInstance(Containers::pointer<BaseLayerStyleAnimator>(ui.createAnimator()));
+    }
     ui.setBaseLayerInstance(Containers::pointer<TestBaseLayer>(ui.createLayer(), baseLayerShared));
     ui.setBaseLayerStyleAnimatorInstance(Containers::pointer<BaseLayerStyleAnimator>(ui.createAnimator()));
 
@@ -655,23 +677,33 @@ void ThemeTest::apply() {
        ~ThemeFeatures{}. Make it an union with what's actually supported. */
     CORRADE_VERIFY(theme.apply(ui, data.features & theme.features(), &_fontManager));
 
-    /* Style transition for disabled functions should be set if base / text
-       layer style is set and not if not */
+    /* Style transition for disabled functions should be set if background /
+       base / text layer style is set and not if not. If BackgroundBlur isn't
+       enabled, the background layer is an alias to the base layer. */
+    CORRADE_COMPARE(ui.backgroundLayer().shared().styleTransitionToDisabled(), data.features >= ThemeFeature::BackgroundLayer || (!(data.themeFeatures >= DarkTheme::Feature::BackgroundBlur) && data.features >= ThemeFeature::BaseLayer));
     CORRADE_COMPARE(ui.baseLayer().shared().styleTransitionToDisabled(), data.features >= ThemeFeature::BaseLayer);
     CORRADE_COMPARE(ui.textLayer().shared().styleTransitionToDisabled(), data.features >= ThemeFeature::TextLayer);
 
     /* Style fade out animations should be set if base / text animations are
        set and not if not. In case of text layer there are also essential
        persistent animations. */
+    CORRADE_VERIFY(!ui.backgroundLayer().shared().styleAnimationOnEnter());
     CORRADE_VERIFY(!ui.baseLayer().shared().styleAnimationOnEnter());
     CORRADE_VERIFY(!ui.textLayer().shared().styleAnimationOnEnter());
 
+    CORRADE_VERIFY(!ui.backgroundLayer().shared().styleAnimationOnFocus());
     CORRADE_VERIFY(!ui.baseLayer().shared().styleAnimationOnFocus());
     CORRADE_VERIFY(!ui.textLayer().shared().styleAnimationOnFocus());
 
+    CORRADE_VERIFY(!ui.backgroundLayer().shared().styleAnimationOnPress());
     CORRADE_VERIFY(!ui.baseLayer().shared().styleAnimationOnPress());
     CORRADE_VERIFY(!ui.textLayer().shared().styleAnimationOnPress());
 
+    /* If BackgroundBlur isn't enabled, the background layer is an alias to the
+       base layer so these return the same. */
+    CORRADE_COMPARE(ui.backgroundLayer().shared().styleAnimationOnLeave(),
+        (data.features >= ThemeFeature::BackgroundLayerAnimations || (!(data.themeFeatures >= DarkTheme::Feature::BackgroundBlur) && data.features >= ThemeFeature::BaseLayerAnimations)) &&
+        data.themeFeatures >= DarkTheme::Feature::Animations);
     CORRADE_COMPARE(ui.baseLayer().shared().styleAnimationOnLeave(),
         data.features >= ThemeFeature::BaseLayerAnimations &&
         data.themeFeatures >= DarkTheme::Feature::Animations);
@@ -679,6 +711,9 @@ void ThemeTest::apply() {
         data.features >= ThemeFeature::TextLayerAnimations &&
         data.themeFeatures >= DarkTheme::Feature::Animations);
 
+    CORRADE_COMPARE(ui.backgroundLayer().shared().styleAnimationOnBlur(),
+        (data.features >= ThemeFeature::BackgroundLayerAnimations || (!(data.themeFeatures >= DarkTheme::Feature::BackgroundBlur) && data.features >= ThemeFeature::BaseLayerAnimations)) &&
+        data.themeFeatures >= DarkTheme::Feature::Animations);
     CORRADE_COMPARE(ui.baseLayer().shared().styleAnimationOnBlur(),
         data.features >= ThemeFeature::BaseLayerAnimations &&
         data.themeFeatures >= DarkTheme::Feature::Animations);
@@ -686,6 +721,9 @@ void ThemeTest::apply() {
         data.features >= ThemeFeature::TextLayerAnimations &&
         data.themeFeatures >= DarkTheme::Feature::Animations);
 
+    CORRADE_COMPARE(ui.backgroundLayer().shared().styleAnimationOnBlur(),
+        (data.features >= ThemeFeature::BackgroundLayerAnimations || (!(data.themeFeatures >= DarkTheme::Feature::BackgroundBlur) && data.features >= ThemeFeature::BaseLayerAnimations)) &&
+        data.themeFeatures >= DarkTheme::Feature::Animations);
     CORRADE_COMPARE(ui.baseLayer().shared().styleAnimationOnRelease(),
         data.features >= ThemeFeature::BaseLayerAnimations &&
         data.themeFeatures >= DarkTheme::Feature::Animations);
@@ -693,6 +731,7 @@ void ThemeTest::apply() {
         data.features >= ThemeFeature::TextLayerAnimations &&
         data.themeFeatures >= DarkTheme::Feature::Animations);
 
+    CORRADE_VERIFY(!ui.backgroundLayer().shared().styleAnimationPersistent());
     CORRADE_VERIFY(!ui.baseLayer().shared().styleAnimationPersistent());
     CORRADE_COMPARE(ui.textLayer().shared().styleAnimationPersistent(),
         data.features >= ThemeFeature::TextLayerAnimations &&

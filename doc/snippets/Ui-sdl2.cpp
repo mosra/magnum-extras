@@ -257,6 +257,37 @@ void MyApplication::pointerMoveEvent(PointerMoveEvent& event) {
 namespace D {
 
 #ifdef MAGNUM_TARGET_GL
+struct MyApplication: Platform::Application {
+    void drawEvent() override;
+    Ui::UserInterfaceGL _ui{NoCreate};
+};
+
+/* [AbstractUserInterface-compositing] */
+void MyApplication::drawEvent() {
+    _ui.renderer().compositingFramebuffer().clear(GL::FramebufferClear::Color);
+
+    DOXYGEN_ELLIPSIS()
+
+    _ui.draw();
+
+    GL::AbstractFramebuffer::blit(
+        _ui.renderer().compositingFramebuffer(),
+        GL::defaultFramebuffer,
+        GL::defaultFramebuffer.viewport(),
+        GL::FramebufferBlit::Color);
+
+    swapBuffers();
+    if(_ui)
+        redraw();
+}
+/* [AbstractUserInterface-compositing] */
+#endif
+
+}
+
+namespace E {
+
+#ifdef MAGNUM_TARGET_GL
 /* [UserInterfaceGL-setup-delayed] */
 class MyApplication: public Platform::Application {
     DOXYGEN_ELLIPSIS(explicit MyApplication(const Arguments& arguments);)
@@ -278,7 +309,7 @@ MyApplication::MyApplication(const Arguments& arguments):
 
 }
 
-namespace E {
+namespace F {
 
 #ifdef MAGNUM_TARGET_GL
 /* [RendererGL-compositing-framebuffer] */
