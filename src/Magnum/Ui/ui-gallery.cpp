@@ -385,6 +385,19 @@ UiGallery::UiGallery(const Arguments& arguments): Platform::Application{argument
             _ui.createLayer(),
             Ui::DebugLayerSource::NodeHierarchy|Ui::DebugLayerSource::NodeDataDetails,
             Ui::DebugLayerFlag::NodeInspect));
+        /* If background blur isn't enabled in the builtin theme, the two
+           layers alias each other */
+        if(&_ui.backgroundLayer() != &_ui.baseLayer())
+            debugLayer.setLayerName(_ui.backgroundLayer(), "Background", [](UnsignedInt style) -> Containers::StringView {
+                switch(Ui::Implementation::BaseStyle(style)) {
+                    #define _c(name, ...) case Ui::Implementation::BaseStyle::name: return #name;
+                    #include "Magnum/Ui/Implementation/themeDarkBaseStyleUniforms.h"
+                    #undef _c
+                    case Ui::Implementation::BaseStyle::Count:
+                        CORRADE_INTERNAL_ASSERT_UNREACHABLE();
+                }
+                CORRADE_INTERNAL_ASSERT_UNREACHABLE();
+            });
         debugLayer.setLayerName(_ui.baseLayer(), "Base", [](UnsignedInt style) -> Containers::StringView {
             switch(Ui::Implementation::BaseStyle(style)) {
                 #define _c(name, ...) case Ui::Implementation::BaseStyle::name: return #name;
@@ -406,6 +419,7 @@ UiGallery::UiGallery(const Arguments& arguments): Platform::Application{argument
             CORRADE_INTERNAL_ASSERT_UNREACHABLE();
         });
         debugLayer.setLayerName(_ui.eventLayer(), "Event");
+        debugLayer.setLayerName(_ui.earlyEventLayer(), "Early event");
         debugLayer.setLayerName(_ui.layoutLayer(), "Layout", [](UnsignedInt style) -> Containers::StringView {
             switch(Ui::Implementation::LayoutStyle(style)) {
                 #define _c(name, ...) case Ui::Implementation::LayoutStyle::name: return #name;
