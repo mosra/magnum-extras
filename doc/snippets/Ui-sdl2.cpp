@@ -284,9 +284,7 @@ namespace E {
 /* [RendererGL-compositing-framebuffer] */
 class MyApplication: public Platform::Application {
     DOXYGEN_ELLIPSIS(explicit MyApplication(const Arguments& arguments);
-    void drawEvent();
-    void swapBuffers();
-    void redraw();)
+    void drawEvent() override;)
 
     private:
         Ui::UserInterfaceGL _ui{NoCreate};
