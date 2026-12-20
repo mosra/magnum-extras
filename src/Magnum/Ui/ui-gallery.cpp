@@ -31,6 +31,7 @@
 #include <Magnum/Math/TimeStl.h>
 #include <Magnum/GL/DefaultFramebuffer.h>
 #include <Magnum/GL/Extensions.h>
+#include <Magnum/GL/Framebuffer.h>
 #include <Magnum/GL/Renderer.h>
 #ifdef CORRADE_TARGET_EMSCRIPTEN
 #include <Magnum/Platform/EmscriptenApplication.h>
@@ -53,6 +54,7 @@
 #include "Magnum/Ui/LayoutLayer.h" /* for DebugLayer style names */
 #include "Magnum/Ui/NodeFlags.h"
 #include "Magnum/Ui/Panel.h"
+#include "Magnum/Ui/RendererGL.h"
 #include "Magnum/Ui/SnapLayout.h"
 #include "Magnum/Ui/SnapLayouter.h"
 #include "Magnum/Ui/TextLayer.h" /* for DebugLayer style names */
@@ -96,7 +98,8 @@ add_custom_command(OUTPUT ... COMMAND MagnumExtras::ui-gallery ...)
 
 @code{.sh}
 magnum-ui-gallery [--magnum-...] [-h|--help] [--subdivided-quads]
-    [--animations all|essential|none] [--profile] [--debug] [--no-vsync]
+    [--animations all|essential|none] [--no-background-blur] [--profile]
+    [--debug] [--no-vsync]
 @endcode
 
 Arguments:
@@ -105,6 +108,7 @@ Arguments:
 -   `--subdivided-quads` --- enable
     @ref Ui::BaseLayerSharedFlag::SubdividedQuads
 -   `--animations all|essential|none` --- enable animations (default: `all`)
+-   `--no-background-blur` -- disable background blur
 -   `--profile` --- enable frame profiling using
     @ref DebugTools::FrameProfilerGL printed to the console
 -   `--debug` --- enable @ref Ui::DebugLayer for node inspection
@@ -146,6 +150,7 @@ UiGallery::UiGallery(const Arguments& arguments): Platform::Application{argument
     Utility::Arguments args;
     args.addBooleanOption("subdivided-quads").setHelp("subdivided-quads", "enable BaseLayerSharedFlag::SubdividedQuads")
         .addOption("animations", "all").setHelp("animations", "enable animations", "all|essential|none")
+        .addBooleanOption("no-background-blur").setHelp("no-background-blur", "disable background blur")
         .addBooleanOption("profile").setHelp("profile", "enable frame profiling printed to the console")
         .addBooleanOption("debug").setHelp("debug", "enable debug layer for node inspection")
         #ifndef CORRADE_TARGET_EMSCRIPTEN
@@ -164,6 +169,8 @@ UiGallery::UiGallery(const Arguments& arguments): Platform::Application{argument
         else if(animations != "none"_s)
             Fatal{} << "Expected --animations to be all, essential or none but got" << animations;
     }
+    if(!args.isSet("no-background-blur"))
+        features |= Ui::DarkTheme::Feature::BackgroundBlur;
 
     /* Create a GL context and the UI after the arguments were parsed to not
        have a flickering window and console noise if --help is requested,
@@ -420,7 +427,10 @@ void UiGallery::viewportEvent(ViewportEvent& event) {
 }
 
 void UiGallery::drawEvent() {
-    GL::defaultFramebuffer.clear(GL::FramebufferClear::Color|GL::FramebufferClear::Depth);
+    if(_ui.renderer().flags() >= Ui::RendererGL::Flag::CompositingFramebuffer)
+        _ui.renderer().compositingFramebuffer().clear(GL::FramebufferClear::Color);
+    else
+        GL::defaultFramebuffer.clear(GL::FramebufferClear::Color);
 
     _profiler.beginFrame();
 
@@ -431,6 +441,13 @@ void UiGallery::drawEvent() {
     _profiler.endFrame();
 
     _profiler.printStatistics(50);
+
+    if(_ui.renderer().flags() >= Ui::RendererGL::Flag::CompositingFramebuffer)
+        GL::AbstractFramebuffer::blit(
+            _ui.renderer().compositingFramebuffer(),
+            GL::defaultFramebuffer,
+            GL::defaultFramebuffer.viewport(),
+            GL::FramebufferBlit::Color);
 
     swapBuffers();
     if(_ui || _profiler.isEnabled())
