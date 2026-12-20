@@ -225,6 +225,9 @@ void ThemeGLTester::render(NodeHandle(*create)(UserInterface& ui, Int style, Fla
             /** @todo allow setting a non-owned renderer instance maybe? */
             .setRendererInstance(Containers::pointer<RendererGL>())
             .setDataLayerInstance(Containers::pointer<DataLayer>(ui.createLayer()))
+            /** @todo background layer, added optionally if the theme exposes
+                it, and once a single renderer can be shared among multiple
+                UIs for better efficiency */
             .setBaseLayerInstance(Containers::pointer<BaseLayerGL>(ui.createLayer(), static_cast<BaseLayerGL::Shared&>(_themeUis[&themeData - _themes.data()].baseLayer().shared())))
             .setTextLayerInstance(Containers::pointer<TextLayerGL>(ui.createLayer(), static_cast<TextLayerGL::Shared&>(_themeUis[&themeData - _themes.data()].textLayer().shared())))
             .setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()))

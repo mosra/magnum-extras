@@ -240,6 +240,11 @@ WidgetTester::WidgetTester() {
         those compilers don't call createLayer() in the source order but some
         other */
     ui.setDataLayerInstance(Containers::pointer<DataLayer>(ui.createLayer()));
+    /* Using the same shared state for both the background and base layer
+       because that doesn't matter, but what matters is that those are two
+       independent layers so widgets don't mix up data association between
+       them */
+    ui.setBackgroundLayerInstance(Containers::pointer<TestBaseLayer>(ui.createLayer(), baseLayerShared));
     ui.setBaseLayerInstance(Containers::pointer<TestBaseLayer>(ui.createLayer(), baseLayerShared));
     ui.setTextLayerInstance(Containers::pointer<TestTextLayer>(ui.createLayer(), textLayerShared));
     ui.setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
