@@ -133,159 +133,49 @@ struct AbstractThemeTest: TestSuite::Tester {
 
 const struct {
     const char* name;
-    bool dataLayerPresent;
-    bool backgroundLayerPresent, backgroundLayerStyleAnimatorPresent;
-    bool baseLayerPresent, baseLayerStyleAnimatorPresent;
-    bool textLayerPresent, textLayerStyleAnimatorPresent;
-    bool eventLayerPresent, layoutLayerPresent;
-    bool snapLayouterPresent, genericLayouterPresent, nodeAnimatorPresent;
+    ThemeFeatures additional;
     ThemeFeatures features;
     bool succeed;
 } ApplyData[]{
     {"data layer only",
-        true,
-        false, false,
-        false, false,
-        false, false,
-        false, false,
-        false, false, false,
-        ThemeFeature::DataLayer, true},
+        {}, ThemeFeature::DataLayer, true},
     {"background layer only",
-        false,
-        true, false,
-        false, false,
-        false, false,
-        false, false,
-        false, false, false,
-        ThemeFeature::BackgroundLayer, true},
+        {}, ThemeFeature::BackgroundLayer, true},
     {"background layer animations only",
-        false,
-        true, true,
-        false, false,
-        false, false,
-        false, false,
-        false, false, false,
+        ThemeFeature::BackgroundLayer,
         ThemeFeature::BackgroundLayerAnimations, true},
     {"background layer + base layer animations",
-        false,
-        true, true,
-        false, false,
-        false, false,
-        false, false,
-        false, false, false,
-        ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations, true},
+        {}, ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations, true},
     {"base layer only",
-        false,
-        false, false,
-        true, false,
-        false, false,
-        false, false,
-        false, false, false,
-        ThemeFeature::BaseLayer, true},
+        {}, ThemeFeature::BaseLayer, true},
     {"base layer animations only",
-        false,
-        false, false,
-        true, true,
-        false, false,
-        false, false,
-        false, false, false,
+        ThemeFeature::BaseLayer,
         ThemeFeature::BaseLayerAnimations, true},
     {"base layer + base layer animations",
-        false,
-        false, false,
-        true, true,
-        false, false,
-        false, false,
-        false, false, false,
-        ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations, true},
+        {}, ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations, true},
     {"text layer only",
-        false,
-        false, false,
-        false, false,
-        true, false,
-        false, false,
-        false, false, false,
-        ThemeFeature::TextLayer, true},
+        {}, ThemeFeature::TextLayer, true},
     {"text layer animations only",
-        false,
-        false, false,
-        false, false,
-        true, true,
-        false, false,
-        false, false, false,
+        ThemeFeature::TextLayer,
         ThemeFeature::TextLayerAnimations, true},
     {"text layer + text layer animations",
-        false,
-        false, false,
-        false, false,
-        true, true,
-        false, false,
-        false, false, false,
-        ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations, true},
+        {}, ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations, true},
     {"event layer only",
-        false,
-        false, false,
-        false, false,
-        false, false,
-        true, false,
-        false, false, false,
-        ThemeFeature::EventLayer, true},
+        {}, ThemeFeature::EventLayer, true},
     {"layout layer only",
-        false,
-        false, false,
-        false, false,
-        false, false,
-        false, true,
-        false, false, false,
-        ThemeFeature::LayoutLayer, true},
+        {}, ThemeFeature::LayoutLayer, true},
     {"snap layouter only",
-        false,
-        false, false,
-        false, false,
-        false, false,
-        false, false,
-        true, false, false,
-        ThemeFeature::SnapLayouter, true},
+        {}, ThemeFeature::SnapLayouter, true},
     {"generic layouter only",
-        false,
-        false, false,
-        false, false,
-        false, false,
-        false, false,
-        false, true, false,
-        ThemeFeature::GenericLayouter, true},
+        {}, ThemeFeature::GenericLayouter, true},
     {"node animations only",
-        false,
-        false, false,
-        false, false,
-        false, false,
-        false, false,
-        false, false, true,
-        ThemeFeature::NodeAnimations, true},
+        {}, ThemeFeature::NodeAnimations, true},
     {"everything except base layer (and its animations)",
-        true,
-        true, true,
-        false, false,
-        true, true,
-        true, true,
-        true, true, true,
-        ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), true},
+        {}, ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), true},
     {"everything",
-        true,
-        true, true,
-        true, true,
-        true, true,
-        true, true,
-        true, true, true,
-        ~ThemeFeatures{}, true},
+        {}, ~ThemeFeatures{}, true},
     {"application failed",
-        false,
-        false, false,
-        true, false,
-        false, false,
-        false, false,
-        false, false, false,
-        ThemeFeature::BaseLayer, false}
+        {}, ThemeFeature::BaseLayer, false}
 };
 
 AbstractThemeTest::AbstractThemeTest() {
@@ -1351,29 +1241,30 @@ void AbstractThemeTest::apply() {
     /* Window size deliberately weird as it shouldn't get passed anywhere into
        the theme */
     ui.setSize({100.0f, 150.0f}, {189.0f, 337.0f}, {200, 300});
-    if(data.dataLayerPresent)
+    ThemeFeatures present = data.features|data.additional;
+    if(present >= ThemeFeature::DataLayer)
         ui.setDataLayerInstance(Containers::pointer<DataLayer>(ui.createLayer()));
-    if(data.backgroundLayerPresent)
+    if(present >= ThemeFeature::BackgroundLayer)
         ui.setBackgroundLayerInstance(Containers::pointer<LayerBase>(ui.createLayer(), sharedBackground));
-    if(data.backgroundLayerStyleAnimatorPresent)
+    if(present >= ThemeFeature::BackgroundLayerAnimations)
         ui.setBackgroundLayerStyleAnimatorInstance(Containers::pointer<BaseLayerStyleAnimator>(ui.createAnimator()));
-    if(data.baseLayerPresent)
+    if(present >= ThemeFeature::BaseLayer)
         ui.setBaseLayerInstance(Containers::pointer<LayerBase>(ui.createLayer(), sharedBase));
-    if(data.baseLayerStyleAnimatorPresent)
+    if(present >= ThemeFeature::BaseLayerAnimations)
         ui.setBaseLayerStyleAnimatorInstance(Containers::pointer<BaseLayerStyleAnimator>(ui.createAnimator()));
-    if(data.textLayerPresent)
+    if(present >= ThemeFeature::TextLayer)
         ui.setTextLayerInstance(Containers::pointer<LayerText>(ui.createLayer(), sharedText));
-    if(data.textLayerStyleAnimatorPresent)
+    if(present >= ThemeFeature::TextLayerAnimations)
         ui.setTextLayerStyleAnimatorInstance(Containers::pointer<TextLayerStyleAnimator>(ui.createAnimator()));
-    if(data.eventLayerPresent)
+    if(present >= ThemeFeature::EventLayer)
         ui.setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
-    if(data.layoutLayerPresent)
+    if(present >= ThemeFeature::LayoutLayer)
         ui.setLayoutLayerInstance(Containers::pointer<LayoutLayer>(ui.createLayer(), 13u));
-    if(data.snapLayouterPresent)
+    if(present >= ThemeFeature::SnapLayouter)
         ui.setSnapLayouterInstance(Containers::pointer<SnapLayouter>(ui.createLayouter()));
-    if(data.genericLayouterPresent)
+    if(present >= ThemeFeature::GenericLayouter)
         ui.setGenericLayouterInstance(Containers::pointer<GenericLayouter>(ui.createLayouter()));
-    if(data.nodeAnimatorPresent)
+    if(present >= ThemeFeature::NodeAnimations)
         ui.setNodeAnimatorInstance(Containers::pointer<NodeAnimator>(ui.createAnimator()));
 
     /* Capture correct function name */
