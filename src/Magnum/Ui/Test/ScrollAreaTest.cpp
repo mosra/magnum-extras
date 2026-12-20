@@ -35,7 +35,6 @@
 #include "Magnum/Ui/NodeFlags.h"
 #include "Magnum/Ui/SnapLayout.h"
 #include "Magnum/Ui/ScrollArea.h"
-#include "Magnum/Ui/Theme.h"
 #include "Magnum/Ui/Test/WidgetTester.hpp"
 
 namespace Magnum { namespace Ui { namespace Test { namespace {
@@ -656,12 +655,6 @@ ScrollAreaTest::ScrollAreaTest() {
         5*4*3*2);
     addRepeatedTests<ScrollAreaTest>({&ScrollAreaTest::scrollbarEventOrder<5, ScrollAreaFlag::OnlyY>},
         5*4*3*2);
-
-    /* Need the LayoutLayer populated with actual real paddings and min sizes
-       as otherwise most inner nodes would have zero sizes, being impossible to
-       fire events on */
-    /** @todo move to WidgetTester once this is needed by more widgets */
-    CORRADE_INTERNAL_ASSERT_OUTPUT(DarkTheme{}.apply(ui, ThemeFeature::LayoutLayer, {}));
 }
 
 void ScrollAreaTest::debugFlag() {

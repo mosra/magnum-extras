@@ -47,6 +47,7 @@
 #include "Magnum/Ui/LayoutLayer.h"
 #include "Magnum/Ui/SnapLayouter.h"
 #include "Magnum/Ui/TextLayer.h"
+#include "Magnum/Ui/Theme.h"
 #include "Magnum/Ui/UserInterface.h"
 #include "Magnum/Ui/Widget.h"
 
@@ -250,11 +251,10 @@ WidgetTester::WidgetTester() {
     ui.setGenericLayouterInstance(Containers::pointer<GenericLayouter>(ui.createLayouter()));
     ui.setSize({1000, 1000});
 
-    /* Base and text layer styles were set in the Test*Shared constructors
-       already. The LayoutLayer style has to be set because otherwise
-       ui.update(), which is called to remove unreferenced DataLayer storages,
-       asserts. */
-    ui.layoutLayer().setStyle({}, {}, {}, {}, {});
+    /* Need the LayoutLayer populated with actual real paddings and min sizes
+       as otherwise in non-trivial widgets most inner nodes would have zero
+       sizes, being impossible to fire events on */
+    CORRADE_INTERNAL_ASSERT_OUTPUT(DarkTheme{}.apply(ui, ThemeFeature::LayoutLayer, {}));
 }
 
 WidgetTester::~WidgetTester() {
