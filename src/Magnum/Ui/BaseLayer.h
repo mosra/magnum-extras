@@ -543,7 +543,10 @@ optionally with texturing and background blur.
 If you create a @ref UserInterfaceGL with a theme and don't exclude
 @ref ThemeFeature::BaseLayer, an implicit instance of the @ref BaseLayerGL
 subclass, configured for use with builtin widgets, is already provided and
-available through @ref UserInterface::baseLayer().
+available through @ref UserInterface::baseLayer(). Additionally, with
+@ref ThemeFeature::BackgroundLayer, a second instance of @ref BaseLayerGL to be
+used for widget backgrounds is available through
+@ref UserInterface::backgroundLayer().
 
 For a custom layer, you first need to instantiate @ref BaseLayer::Shared, which
 contains GPU shaders and style definitions. It takes a
@@ -561,13 +564,15 @@ can be used by multiple layers, for example if the application wants to have a
 dedicated layer for very dynamic UI content, or if it combines visual options
 that have to be hardcoded in particular @ref BaseLayer::Shared instances. To
 make the layer available as the implicit @ref UserInterface::baseLayer(), pass
-it to @ref UserInterfaceGL::setBaseLayerInstance():
+it to @ref UserInterfaceGL::setBaseLayerInstance() /
+@relativeref{UserInterfaceGL,setBackgroundLayerInstance()}:
 
 @snippet Ui-gl.cpp BaseLayer-setup-implicit
 
 Otherwise, if you want to set up a custom base layer that's independent of the
-one exposed through @ref UserInterface::baseLayer(), possibly for completely
-custom widgets, pass the newly created layer to
+one exposed through @ref UserInterface::baseLayer() /
+@relativeref{UserInterface,backgroundLayer()}, possibly for completely custom
+widgets, pass the newly created layer to
 @ref AbstractUserInterface::setLayerInstance() instead:
 
 @snippet Ui-gl.cpp BaseLayer-setup

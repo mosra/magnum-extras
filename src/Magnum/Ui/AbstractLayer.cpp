@@ -531,7 +531,9 @@ void AbstractLayer::cleanNodes(const Containers::StridedArrayView1D<const Unsign
            doClean(). */
         /** @todo check that the ID is in bounds and if it's not, remove as
             well? to avoid OOB access if the data is accidentally attached to a
-            NodeHandle from a different UI instance that has more nodes */
+            NodeHandle from a different UI instance that has more nodes, or to
+            some random NodeHandle value (such as an uninitialized class
+            member) */
         if(nodeHandleGeneration(data.used.node) != nodeHandleGenerations[nodeHandleId(data.used.node)]) {
             removeInternal(i);
             dataIdsToRemove.set(i);

@@ -818,7 +818,7 @@ void ButtonTest::onTriggerInvalid() {
     Containers::String out;
     Error redirectError{&out};
     button.onTrigger(nullptr);
-    /* Cast to avoid the nodiscard warning. A plain static_cast or a
+    /* Variable to avoid the nodiscard warning. A plain static_cast or a
        constructor EventConnection{} cast still causes a warning on GCC because
        fuck me. */
     EventConnection connection = button.onTriggerScoped(nullptr);

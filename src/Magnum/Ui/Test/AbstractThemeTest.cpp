@@ -96,6 +96,9 @@ struct AbstractThemeTest: TestSuite::Tester {
     void textLayerGlyphCacheSizeZeroSizes();
     void setTextLayerGlyphCacheSize();
 
+    /* EventLayer has no getters or setters to test, verified only for apply()
+       below */
+
     void layoutLayer();
     void layoutLayerNotSupported();
     void layoutLayerNotImplemented();
@@ -1401,12 +1404,13 @@ void AbstractThemeTest::applyNoSizeSet() {
 void AbstractThemeTest::applyDataLayerNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
 
+    /* Having two other layers to verify it's not accidentally checking for
+       at least some layer being present */
+
     struct Interface: UserInterface {
         explicit Interface(NoCreateT): UserInterface{NoCreate} {}
     } ui{NoCreate};
     ui.setSize({200, 300})
-      /* Have two other layers present to test that it's not just checking if
-         any layers are there at all */
       .setLayoutLayerInstance(Containers::pointer<LayoutLayer>(ui.createLayer(), 3u))
       .setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
 
@@ -1431,6 +1435,9 @@ void AbstractThemeTest::applyDataLayerNotPresent() {
 
 void AbstractThemeTest::applyBackgroundLayerNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
+
+    /* Having two other layers to verify it's not accidentally checking for
+       at least some layer being present */
 
     struct LayerShared: BaseLayer::Shared {
         explicit LayerShared(const Configuration& configuration): BaseLayer::Shared{configuration} {}
@@ -1583,6 +1590,9 @@ void AbstractThemeTest::applyBackgroundLayerStyleAnimatorNotPresent() {
 void AbstractThemeTest::applyBaseLayerNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
 
+    /* Having two other layers to verify it's not accidentally checking for
+       at least some layer being present */
+
     struct LayerShared: BaseLayer::Shared {
         explicit LayerShared(const Configuration& configuration): BaseLayer::Shared{configuration} {}
 
@@ -1726,6 +1736,9 @@ void AbstractThemeTest::applyBaseLayerStyleAnimatorNotPresent() {
 
 void AbstractThemeTest::applyTextLayerNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
+
+    /* Having two other layers to verify it's not accidentally checking for
+       at least some layer being present */
 
     struct LayerShared: BaseLayer::Shared {
         explicit LayerShared(const Configuration& configuration): BaseLayer::Shared{configuration} {}
@@ -2028,6 +2041,9 @@ void AbstractThemeTest::applyTextLayerStyleAnimatorNotPresent() {
 void AbstractThemeTest::applyEventLayerNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
 
+    /* Having two other layers to verify it's not accidentally checking for
+       at least some layer being present */
+
     struct LayerSharedBase: BaseLayer::Shared {
         explicit LayerSharedBase(const Configuration& configuration): BaseLayer::Shared{configuration} {}
 
@@ -2082,6 +2098,9 @@ void AbstractThemeTest::applyEventLayerNotPresent() {
 
 void AbstractThemeTest::applyLayoutLayerNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
+
+    /* Having two other layers to verify it's not accidentally checking for
+       at least some layer being present */
 
     struct LayerSharedBase: BaseLayer::Shared {
         explicit LayerSharedBase(const Configuration& configuration): BaseLayer::Shared{configuration} {}
@@ -2158,6 +2177,9 @@ void AbstractThemeTest::applyLayoutLayerDifferentStyleCount() {
 void AbstractThemeTest::applySnapLayouterNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
 
+    /* Having another layouter to verify it's not accidentally checking for at
+       least some layouter being present */
+
     struct Interface: UserInterface {
         explicit Interface(NoCreateT): UserInterface{NoCreate} {}
     } ui{NoCreate};
@@ -2184,6 +2206,9 @@ void AbstractThemeTest::applySnapLayouterNotPresent() {
 void AbstractThemeTest::applyGenericLayouterNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
 
+    /* Having another layouter to verify it's not accidentally checking for at
+       least some layouter being present */
+
     struct Interface: UserInterface {
         explicit Interface(NoCreateT): UserInterface{NoCreate} {}
     } ui{NoCreate};
@@ -2209,6 +2234,9 @@ void AbstractThemeTest::applyGenericLayouterNotPresent() {
 
 void AbstractThemeTest::applyNodeAnimatorNotPresent() {
     CORRADE_SKIP_IF_NO_ASSERT();
+
+    /* Having another animator to verify it's not accidentally checking for at
+       least some animator being present */
 
     struct LayerShared: BaseLayer::Shared {
         explicit LayerShared(const Configuration& configuration): BaseLayer::Shared{configuration} {}
