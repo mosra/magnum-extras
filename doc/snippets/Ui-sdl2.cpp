@@ -320,7 +320,8 @@ void MyApplication::drawEvent() {
         GL::FramebufferBlit::Color);
 
     swapBuffers();
-    redraw();
+    if(_ui)
+        redraw();
 }
 /* [RendererGL-compositing-framebuffer-draw] */
 #endif
