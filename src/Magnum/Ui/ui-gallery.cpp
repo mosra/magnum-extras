@@ -95,8 +95,8 @@ add_custom_command(OUTPUT ... COMMAND MagnumExtras::ui-gallery ...)
 @section magnum-ui-gallery-usage Usage
 
 @code{.sh}
-magnum-ui-gallery [--magnum-...] [-h|--help] [--subdivided-quads] [--profile]
-    [--debug] [--no-vsync]
+magnum-ui-gallery [--magnum-...] [-h|--help] [--subdivided-quads]
+    [--animations all|essential|none] [--profile] [--debug] [--no-vsync]
 @endcode
 
 Arguments:
@@ -104,8 +104,7 @@ Arguments:
 -   `-h`, `--help` --- display this help message and exit
 -   `--subdivided-quads` --- enable
     @ref Ui::BaseLayerSharedFlag::SubdividedQuads
--   `--animations` --- enable `all`, `essential` or `none` animations (default:
-    `all`)
+-   `--animations all|essential|none` --- enable animations (default: `all`)
 -   `--profile` --- enable frame profiling using
     @ref DebugTools::FrameProfilerGL printed to the console
 -   `--debug` --- enable @ref Ui::DebugLayer for node inspection
@@ -146,7 +145,7 @@ Nanoseconds now() {
 UiGallery::UiGallery(const Arguments& arguments): Platform::Application{arguments, NoCreate} {
     Utility::Arguments args;
     args.addBooleanOption("subdivided-quads").setHelp("subdivided-quads", "enable BaseLayerSharedFlag::SubdividedQuads")
-        .addOption("animations", "all").setHelp("animations", "enable all|essential|none animations")
+        .addOption("animations", "all").setHelp("animations", "enable animations", "all|essential|none")
         .addBooleanOption("profile").setHelp("profile", "enable frame profiling printed to the console")
         .addBooleanOption("debug").setHelp("debug", "enable debug layer for node inspection")
         #ifndef CORRADE_TARGET_EMSCRIPTEN
