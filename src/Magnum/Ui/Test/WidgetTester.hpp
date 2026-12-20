@@ -199,6 +199,12 @@ struct WidgetTester: TestSuite::Tester {
 
     void setup();
     void teardown();
+    /* These are only used by tests for root-only widgets, such as Window, so
+       allow them to be unused. On the other hand, even root-only widget tests
+       use the regular setup() and teardown() for verifying the "root-onlyness"
+       so the pair above isn't marked as such. */
+    CORRADE_UNUSED void setupRoot();
+    CORRADE_UNUSED void teardownRoot();
     void setupNoCreate();
     void teardownNoCreate();
 
@@ -301,6 +307,33 @@ void WidgetTester::teardown() {
     verifyEmpty();
     /* Reset back to invalid to avoid accidents. Again yeah, I know, this is
        abusing a construction path that shouldn't be used. */
+    root = Widget{NoCreate};
+}
+
+void WidgetTester::setupRoot() {
+    /* For use with window widgets and similar, which have to be root */
+    CORRADE_INTERNAL_ASSERT(!ui.isHandleValid(root));
+    verifyEmpty();
+}
+
+void WidgetTester::teardownRoot() {
+    /* There isn't a root node the widget would be parented to, instead there
+       should be at most one top-level root node, which we now remove. If there
+       isn't, the widget got either destructed before reaching this function
+       and everything is ready for a clean(), or it's removed from the
+       top-level node order and thus impossible to reach, which will
+       subsequently assert inside verifyEmpty(). */
+    CORRADE_INTERNAL_ASSERT(!ui.isHandleValid(root));
+    if(ui.nodeOrderFirst() != NodeHandle::Null) {
+        CORRADE_INTERNAL_ASSERT(ui.nodeParent(ui.nodeOrderFirst()) == NodeHandle::Null);
+        CORRADE_INTERNAL_ASSERT(ui.nodeOrderNext(ui.nodeOrderFirst()) == NodeHandle::Null);
+        ui.removeNode(ui.nodeOrderFirst());
+    }
+    ui.clean();
+    /* So far the root widgets don't have any storages, so don't need to do the
+       extra DataLayer logic like in teardown() here */
+    verifyEmpty();
+    /* Reset back to invalid to avoid accidents. Again again yeah, I know. */
     root = Widget{NoCreate};
 }
 
