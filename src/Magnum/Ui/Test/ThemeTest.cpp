@@ -744,8 +744,8 @@ void ThemeTest::apply() {
         /* Nothing to check here */
     }
     if(data.features >= ThemeFeature::TextLayer) {
-        CORRADE_COMPARE(ui.textLayer().shared().fontCount(), 5);
-        CORRADE_COMPARE(ui.textLayer().shared().glyphCache().fontCount(), 5);
+        CORRADE_COMPARE(ui.textLayer().shared().fontCount(), 6);
+        CORRADE_COMPARE(ui.textLayer().shared().glyphCache().fontCount(), 6);
 
         /** @todo there's no way to get a font handle out of a style, have to
             fake it like this */
@@ -944,17 +944,17 @@ void ThemeTest::applyTextLayerTwice() {
 
     DarkTheme theme;
     CORRADE_VERIFY(theme.apply(ui, ThemeFeature::TextLayer, &_fontManager));
-    CORRADE_COMPARE(ui.textLayer().shared().fontCount(), 5);
-    CORRADE_COMPARE(ui.textLayer().shared().glyphCache().fontCount(), 5);
+    CORRADE_COMPARE(ui.textLayer().shared().fontCount(), 6);
+    CORRADE_COMPARE(ui.textLayer().shared().glyphCache().fontCount(), 6);
 
     {
         CORRADE_EXPECT_FAIL("This shouldn't fail but should instead replace the previous fonts, *somehow*.");
         CORRADE_VERIFY(theme.apply(ui, ThemeFeature::TextLayer, &_fontManager));
-        CORRADE_COMPARE(ui.textLayer().shared().glyphCache().fontCount(), 5);
+        CORRADE_COMPARE(ui.textLayer().shared().glyphCache().fontCount(), 6);
     }
     /* This doesn't fail because the fonts are added only after glyph cache
        filling succeeds */
-    CORRADE_COMPARE(ui.textLayer().shared().fontCount(), 5);
+    CORRADE_COMPARE(ui.textLayer().shared().fontCount(), 6);
 }
 
 void ThemeTest::removePreviousAnimationForBlinkingCursor() {

@@ -35,6 +35,7 @@ enum class TextFont {
     Icon,
     Large,
     LargeIcon,
+    SmallIcon,
 
     Count
 };

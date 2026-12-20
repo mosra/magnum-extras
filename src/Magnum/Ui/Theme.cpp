@@ -459,11 +459,13 @@ bool DarkTheme::doApply(UserInterface& ui, const ThemeFeatures features, PluginM
         Containers::Pointer<Text::AbstractFont> fontLarge = fontManager->loadAndInstantiate("TrueTypeFont");
         Containers::Pointer<Text::AbstractFont> iconFont = fontManager->loadAndInstantiate("TrueTypeFont");
         Containers::Pointer<Text::AbstractFont> iconFontLarge = fontManager->loadAndInstantiate("TrueTypeFont");
-        if(!font || !fontLarge || !iconFont || !iconFontLarge ||
+        Containers::Pointer<Text::AbstractFont> iconFontSmall = fontManager->loadAndInstantiate("TrueTypeFont");
+        if(!font || !fontLarge || !iconFont || !iconFontLarge || !iconFontSmall ||
            !font->openMemory(rs.getRaw("SourceSans3-Regular.otf"_s), 16.0f*2*(Vector2{ui.framebufferSize()}/ui.size()).max()) ||
            !fontLarge->openMemory(rs.getRaw("SourceSans3-Regular.otf"_s), 24.0f*2*(Vector2{ui.framebufferSize()}/ui.size()).max()) ||
            !iconFont->openMemory(rs.getRaw("icons.ttf"_s), 24.0f*2*(Vector2{ui.framebufferSize()}/ui.size()).max()) ||
-           !iconFontLarge->openMemory(rs.getRaw("icons.ttf"_s), 32.0f*2*(Vector2{ui.framebufferSize()}/ui.size()).max())
+           !iconFontLarge->openMemory(rs.getRaw("icons.ttf"_s), 32.0f*2*(Vector2{ui.framebufferSize()}/ui.size()).max()) ||
+           !iconFontSmall->openMemory(rs.getRaw("icons.ttf"_s), 16.0f*2*(Vector2{ui.framebufferSize()}/ui.size()).max())
         ) {
             Error{} << "Ui::DarkTheme::apply(): cannot open a font";
             return {};
@@ -484,7 +486,7 @@ bool DarkTheme::doApply(UserInterface& ui, const ThemeFeatures features, PluginM
            used */
         /** @todo here in particular we likely don't need all icon x size
             combinations, switch to on-demand here as well */
-        for(Text::AbstractFont* const i: {&*iconFont, &*iconFontLarge}) if(!i->fillGlyphCache(glyphCache, IconGlyphMapping)) {
+        for(Text::AbstractFont* const i: {&*iconFont, &*iconFontLarge, &*iconFontSmall}) if(!i->fillGlyphCache(glyphCache, IconGlyphMapping)) {
             Error{} << "Ui::DarkTheme::apply(): cannot fill a glyph cache with icons";
             return {};
         }
@@ -509,6 +511,7 @@ bool DarkTheme::doApply(UserInterface& ui, const ThemeFeatures features, PluginM
         fonts[Int(TextFont::Large)] = shared.addFont(Utility::move(fontLarge), 24.0f, {});
         fonts[Int(TextFont::Icon)] = shared.addFont(Utility::move(iconFont), 24.0f, IconGlyphMapping);
         fonts[Int(TextFont::LargeIcon)] = shared.addFont(Utility::move(iconFontLarge), 32.0f, IconGlyphMapping);
+        fonts[Int(TextFont::SmallIcon)] = shared.addFont(Utility::move(iconFontSmall), 16.0f, IconGlyphMapping);
 
         /* Font handles matching all styles. References either the `mainFont`
            or the `iconFont` defined above. */
