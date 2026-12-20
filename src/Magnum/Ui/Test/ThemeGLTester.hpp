@@ -255,6 +255,8 @@ void ThemeGLTester::render(NodeHandle(*create)(UserInterface& ui, Int style, Fla
     Int counter = 0;
     Vector2 size;
     for(Int style = 0; style != styleCount; ++style) {
+        CORRADE_ITERATION("style" << style);
+
         {
             TestUserInterface& ui = uis[style*stateCount + 0];
 
@@ -262,6 +264,7 @@ void ThemeGLTester::render(NodeHandle(*create)(UserInterface& ui, Int style, Fla
                should be directed. For positioning use the top-level node. */
             ui.node = create(ui, style, Flags{}, counter++);
             NodeHandle topLevelNode = ui.node;
+            CORRADE_VERIFY(topLevelNode != NodeHandle::Null);
             while(ui.nodeParent(topLevelNode) != NodeHandle::Null)
                 topLevelNode = ui.nodeParent(topLevelNode);
 
