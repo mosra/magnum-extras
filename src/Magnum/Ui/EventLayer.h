@@ -145,15 +145,22 @@ Perform arbitrary function calls based on events happening on concrete nodes.
 
 If you create a @ref UserInterfaceGL instance with a theme and don't exclude
 @ref ThemeFeature::EventLayer, an implicit instance is already provided and
-available through @ref UserInterface::eventLayer(). Otherwise, the event layer
-doesn't have any shared state or configuration, so it's just about constructing
-it from a fresh @ref AbstractUserInterface::createLayer() handle and passing it
-to @ref UserInterface::setEventLayerInstance():
+available through @ref UserInterface::eventLayer(). Additionally, with
+@ref ThemeFeature::EarlyEventLayer, a second instance to be used for
+widget-internal event handlers that are guaranteed to happen before user event
+handlers is available through @ref UserInterface::earlyEventLayer().
+
+For a custom layer, the class doesn't have any shared state or configuration,
+so it's just about constructing it from a fresh
+@ref AbstractUserInterface::createLayer() handle and passing it to
+@ref UserInterface::setEventLayerInstance() /
+@relativeref{UserInterface,setEarlyEventLayerInstance()}:
 
 @snippet Ui.cpp EventLayer-setup-implicit
 
 In comparison, if you want to set up a custom event layer that's independent of
-the one exposed through @ref UserInterface::eventLayer(), pass the newly
+the one exposed through @ref UserInterface::eventLayer() /
+@relativeref{UserInterface,earlyEventLayer()}, pass the newly
 created instance to @ref AbstractUserInterface::setLayerInstance() instead:
 
 @snippet Ui.cpp EventLayer-setup

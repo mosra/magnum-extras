@@ -96,8 +96,8 @@ struct AbstractThemeTest: TestSuite::Tester {
     void textLayerGlyphCacheSizeZeroSizes();
     void setTextLayerGlyphCacheSize();
 
-    /* EventLayer has no getters or setters to test, verified only for apply()
-       below */
+    /* EventLayer and early EventLayer have no getters or setters to test,
+       verified only for apply() below */
 
     void layoutLayer();
     void layoutLayerNotSupported();
@@ -124,6 +124,7 @@ struct AbstractThemeTest: TestSuite::Tester {
     void applyTextLayerNoFontManager();
     void applyTextLayerStyleAnimatorNotPresent();
     void applyEventLayerNotPresent();
+    void applyEarlyEventLayerNotPresent();
     void applyLayoutLayerNotPresent();
     void applyLayoutLayerDifferentStyleCount();
     void applySnapLayouterNotPresent();
@@ -165,6 +166,8 @@ const struct {
         {}, ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations, true},
     {"event layer only",
         {}, ThemeFeature::EventLayer, true},
+    {"early event layer only",
+        {}, ThemeFeature::EarlyEventLayer, true},
     {"layout layer only",
         {}, ThemeFeature::LayoutLayer, true},
     {"snap layouter only",
@@ -250,6 +253,7 @@ AbstractThemeTest::AbstractThemeTest() {
               &AbstractThemeTest::applyTextLayerNoFontManager,
               &AbstractThemeTest::applyTextLayerStyleAnimatorNotPresent,
               &AbstractThemeTest::applyEventLayerNotPresent,
+              &AbstractThemeTest::applyEarlyEventLayerNotPresent,
               &AbstractThemeTest::applyLayoutLayerNotPresent,
               &AbstractThemeTest::applyLayoutLayerDifferentStyleCount,
               &AbstractThemeTest::applySnapLayouterNotPresent,
@@ -1261,6 +1265,8 @@ void AbstractThemeTest::apply() {
         ui.setTextLayerStyleAnimatorInstance(Containers::pointer<TextLayerStyleAnimator>(ui.createAnimator()));
     if(present >= ThemeFeature::EventLayer)
         ui.setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
+    if(present >= ThemeFeature::EarlyEventLayer)
+        ui.setEarlyEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
     if(present >= ThemeFeature::LayoutLayer)
         ui.setLayoutLayerInstance(Containers::pointer<LayoutLayer>(ui.createLayer(), 13u));
     if(present >= ThemeFeature::SnapLayouter)
@@ -1283,7 +1289,8 @@ void AbstractThemeTest::apply() {
                 ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations|
                 ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations|
                 ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations|
-                ThemeFeature::EventLayer|ThemeFeature::LayoutLayer|
+                ThemeFeature::EventLayer|ThemeFeature::EarlyEventLayer|
+                ThemeFeature::LayoutLayer|
                 ThemeFeature::SnapLayouter|ThemeFeature::GenericLayouter|
                 ThemeFeature::NodeAnimations;
         }
@@ -2094,6 +2101,36 @@ void AbstractThemeTest::applyEventLayerNotPresent() {
     Error redirectError{&out};
     theme.apply(ui, ThemeFeature::EventLayer, nullptr);
     CORRADE_COMPARE(out, "Ui::AbstractTheme::apply(): event layer not present in the user interface\n");
+}
+
+void AbstractThemeTest::applyEarlyEventLayerNotPresent() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    /* Having two other layers to verify it's not accidentally checking for
+       at least some layer being present */
+
+    struct Interface: UserInterface {
+        explicit Interface(NoCreateT): UserInterface{NoCreate} {}
+    } ui{NoCreate};
+    ui.setSize({200, 300})
+      .setLayoutLayerInstance(Containers::pointer<LayoutLayer>(ui.createLayer(), 1u))
+      .setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
+
+    struct: AbstractTheme {
+        ThemeFeatures doFeatures() const override { return ThemeFeature::EarlyEventLayer; }
+        bool doApply(UserInterface&, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override {
+            CORRADE_FAIL("This shouldn't get called.");
+            return {};
+        }
+    } theme;
+
+    /* Capture correct function name */
+    CORRADE_VERIFY(true);
+
+    Containers::String out;
+    Error redirectError{&out};
+    theme.apply(ui, ThemeFeature::EarlyEventLayer, nullptr);
+    CORRADE_COMPARE(out, "Ui::AbstractTheme::apply(): early event layer not present in the user interface\n");
 }
 
 void AbstractThemeTest::applyLayoutLayerNotPresent() {

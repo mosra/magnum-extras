@@ -71,14 +71,14 @@ The rest of the setup --- drawing and event handling --- is the same for all
 The above by default populates the user interface with everything a theme
 provides for use by builtin widgets --- in particular, making most of
 @ref dataLayer(), @ref backgroundLayer(), @ref baseLayer(), @ref textLayer(),
-@ref eventLayer(), @ref layoutLayer(), @ref snapLayouter(),
-@ref genericLayouter(), @ref nodeAnimator(), @ref backgroundLayerStyleAnimator(),
-@ref baseLayerStyleAnimator() and @ref textLayerStyleAnimator() available. In
-case you for example use just a subset of the builtin widgets that only need a
-part of the above, you can specify a @ref ThemeFeatures subset. This can be
-further combined with @ref setTheme(), where, as long as you specify
-non-overlapping sets of @ref ThemeFeatures, you can combine multiple themes
-together:
+@ref eventLayer(), @ref earlyEventLayer(), @ref layoutLayer(),
+@ref snapLayouter(), @ref genericLayouter(), @ref nodeAnimator(),
+@ref backgroundLayerStyleAnimator(), @ref baseLayerStyleAnimator() and
+@ref textLayerStyleAnimator() available. In case you for example use just a
+subset of the builtin widgets that only need a part of the above, you can
+specify a @ref ThemeFeatures subset. This can be further combined with
+@ref setTheme(), where, as long as you specify non-overlapping sets of
+@ref ThemeFeatures, you can combine multiple themes together:
 
 @snippet Ui-gl.cpp UserInterfaceGL-setup-features
 
@@ -124,9 +124,9 @@ theme is applied excluding a particular layer, layouter or animator, you can
 supply a custom instance using @ref setDataLayerInstance(),
 @ref setBackgroundLayerInstance(), @ref setBaseLayerInstance(),
 @ref setTextLayerInstance(), @ref setEventLayerInstance(),
-@ref setLayoutLayerInstance(), @ref setSnapLayouterInstance(),
-@ref setGenericLayouterInstance(), @ref setNodeAnimatorInstance(),
-@ref setBackgroundLayerStyleAnimatorInstance(),
+@ref setEarlyEventLayerInstance(), @ref setLayoutLayerInstance(),
+@ref setSnapLayouterInstance(), @ref setGenericLayouterInstance(),
+@ref setNodeAnimatorInstance(), @ref setBackgroundLayerStyleAnimatorInstance(),
 @ref setBaseLayerStyleAnimatorInstance() or
 @ref setTextLayerStyleAnimatorInstance(). Note that however, at this point,
 you're on your own when you attempt to use any builtin widgets that rely on
@@ -265,9 +265,9 @@ class MAGNUM_UI_EXPORT UserInterfaceGL: public UserInterface {
          * Expects that none of @ref create(), @ref tryCreate(),
          * @ref setDataLayerInstance(), @ref setBackgroundLayerInstance(),
          * @ref setBaseLayerInstance(), @ref setTextLayerInstance(),
-         * @ref setEventLayerInstance(), @ref setLayoutLayerInstance(),
-         * @ref setSnapLayouterInstance(), @ref setGenericLayouterInstance(),
-         * @ref setNodeAnimatorInstance(),
+         * @ref setEventLayerInstance(), @ref setEarlyEventLayerInstance(),
+         * @ref setLayoutLayerInstance(), @ref setSnapLayouterInstance(),
+         * @ref setGenericLayouterInstance(), @ref setNodeAnimatorInstance(),
          * @ref setBackgroundLayerStyleAnimatorInstance(),
          * @ref setBaseLayerStyleAnimatorInstance(),
          * @ref setTextLayerStyleAnimatorInstance() or
@@ -296,9 +296,9 @@ class MAGNUM_UI_EXPORT UserInterfaceGL: public UserInterface {
          * Expects that none of @ref create(), @ref tryCreate(),
          * @ref setDataLayerInstance(), @ref setBackgroundLayerInstance(),
          * @ref setBaseLayerInstance(), @ref setTextLayerInstance(),
-         * @ref setEventLayerInstance(), @ref setLayoutLayerInstance(),
-         * @ref setSnapLayouterInstance(), @ref setGenericLayouterInstance(),
-         * @ref setNodeAnimatorInstance(),
+         * @ref setEventLayerInstance(), @ref setEarlyEventLayerInstance(),
+         * @ref setLayoutLayerInstance(), @ref setSnapLayouterInstance(),
+         * @ref setGenericLayouterInstance(), @ref setNodeAnimatorInstance(),
          * @ref setBackgroundLayerStyleAnimatorInstance(),
          * @ref setBaseLayerStyleAnimatorInstance(),
          * @ref setTextLayerStyleAnimatorInstance() or
@@ -332,9 +332,9 @@ class MAGNUM_UI_EXPORT UserInterfaceGL: public UserInterface {
          * Expects that none of @ref create(), @ref tryCreate(),
          * @ref setDataLayerInstance(), @ref setBackgroundLayerInstance(),
          * @ref setBaseLayerInstance(), @ref setTextLayerInstance(),
-         * @ref setEventLayerInstance(), @ref setLayoutLayerInstance(),
-         * @ref setSnapLayouterInstance(), @ref setGenericLayouterInstance(),
-         * @ref setNodeAnimatorInstance(),
+         * @ref setEventLayerInstance(), @ref setEarlyEventLayerInstance(),
+         * @ref setLayoutLayerInstance(), @ref setSnapLayouterInstance(),
+         * @ref setGenericLayouterInstance(), @ref setNodeAnimatorInstance(),
          * @ref setBackgroundLayerStyleAnimatorInstance(),
          * @ref setBaseLayerStyleAnimatorInstance(),
          * @ref setTextLayerStyleAnimatorInstance() or
@@ -364,9 +364,9 @@ class MAGNUM_UI_EXPORT UserInterfaceGL: public UserInterface {
          * Expects that none of @ref create(), @ref tryCreate(),
          * @ref setDataLayerInstance(), @ref setBackgroundLayerInstance(),
          * @ref setBaseLayerInstance(), @ref setTextLayerInstance(),
-         * @ref setEventLayerInstance(), @ref setLayoutLayerInstance(),
-         * @ref setSnapLayouterInstance(), @ref setGenericLayouterInstance(),
-         * @ref setNodeAnimatorInstance(),
+         * @ref setEventLayerInstance(), @ref setEarlyEventLayerInstance(),
+         * @ref setLayoutLayerInstance(), @ref setSnapLayouterInstance(),
+         * @ref setGenericLayouterInstance(), @ref setNodeAnimatorInstance(),
          * @ref setBackgroundLayerStyleAnimatorInstance(),
          * @ref setBaseLayerStyleAnimatorInstance(),
          * @ref setTextLayerStyleAnimatorInstance() or
@@ -545,9 +545,9 @@ class MAGNUM_UI_EXPORT UserInterfaceGL: public UserInterface {
          *      @ref hasRendererInstance(), @ref hasDataLayer(),
          *      @ref hasBackgroundLayer(), @ref hasBaseLayer(),
          *      @ref hasTextLayer(), @ref hasEventLayer(),
-         *      @ref hasLayoutLayer(), @ref hasSnapLayouter(),
-         *      @ref hasGenericLayouter(), @ref hasNodeAnimator(),
-         *      @ref hasBackgroundLayerStyleAnimator(),
+         *      @ref hasEarlyEventLayer(), @ref hasLayoutLayer(),
+         *      @ref hasSnapLayouter(), @ref hasGenericLayouter(),
+         *      @ref hasNodeAnimator(), @ref hasBackgroundLayerStyleAnimator(),
          *      @ref hasBaseLayerStyleAnimator(),
          *      @ref hasTextLayerStyleAnimator(),
          *      @ref UserInterfaceGL(const Vector2&, const Vector2&, const Vector2i&, const AbstractTheme&, PluginManager::Manager<Text::AbstractFont>*),
@@ -648,6 +648,9 @@ class MAGNUM_UI_EXPORT UserInterfaceGL: public UserInterface {
         }
         UserInterfaceGL& setEventLayerInstance(Containers::Pointer<EventLayer>&& instance) {
             return static_cast<UserInterfaceGL&>(UserInterface::setEventLayerInstance(Utility::move(instance)));
+        }
+        UserInterfaceGL& setEarlyEventLayerInstance(Containers::Pointer<EventLayer>&& instance) {
+            return static_cast<UserInterfaceGL&>(UserInterface::setEarlyEventLayerInstance(Utility::move(instance)));
         }
         UserInterfaceGL& setLayoutLayerInstance(Containers::Pointer<LayoutLayer>&& instance) {
             return static_cast<UserInterfaceGL&>(UserInterface::setLayoutLayerInstance(Utility::move(instance)));

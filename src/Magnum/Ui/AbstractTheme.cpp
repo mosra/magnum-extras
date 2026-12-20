@@ -53,6 +53,7 @@ Debug& operator<<(Debug& debug, const ThemeFeature value) {
         _c(TextLayer)
         _c(TextLayerAnimations)
         _c(EventLayer)
+        _c(EarlyEventLayer)
         _c(LayoutLayer)
         _c(SnapLayouter)
         _c(GenericLayouter)
@@ -74,6 +75,7 @@ Debug& operator<<(Debug& debug, const ThemeFeatures value) {
         ThemeFeature::TextLayer,
         ThemeFeature::TextLayerAnimations,
         ThemeFeature::EventLayer,
+        ThemeFeature::EarlyEventLayer,
         ThemeFeature::LayoutLayer,
         ThemeFeature::SnapLayouter,
         ThemeFeature::GenericLayouter,
@@ -430,6 +432,10 @@ bool AbstractTheme::apply(UserInterface& ui, const ThemeFeatures features, Plugi
     if(features >= ThemeFeature::EventLayer) {
         CORRADE_ASSERT(ui.hasEventLayer(),
             "Ui::AbstractTheme::apply(): event layer not present in the user interface", {});
+    }
+    if(features >= ThemeFeature::EarlyEventLayer) {
+        CORRADE_ASSERT(ui.hasEarlyEventLayer(),
+            "Ui::AbstractTheme::apply(): early event layer not present in the user interface", {});
     }
     if(features >= ThemeFeature::LayoutLayer) {
         CORRADE_ASSERT(ui.hasLayoutLayer(),

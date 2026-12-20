@@ -86,6 +86,7 @@ struct UserInterfaceGLTest: GL::OpenGLTester {
     void setThemeTextLayerStyleAnimationsTextLayerNotPresentNotApplied();
     void setThemeTextLayerStyleAnimationsTextLayerNoDynamicStyles();
     void setThemeEventLayerAlreadyPresent();
+    void setThemeEarlyEventLayerAlreadyPresent();
     void setThemeLayoutLayerAlreadyPresent();
     void setThemeSnapLayouterAlreadyPresent();
     void setThemeGenericLayouterAlreadyPresent();
@@ -166,6 +167,8 @@ const struct {
        present already, which is checked by the above */
     {"event layer present", false, false,
         ThemeFeature::EventLayer},
+    {"early event layer present", false, false,
+        ThemeFeature::EarlyEventLayer},
     {"layout layer present", false, false,
         ThemeFeature::LayoutLayer},
     {"snap layouter present", false, false,
@@ -308,6 +311,19 @@ const struct {
     {"event layer only, everything supported", ThemeFeature::EventLayer, ~ThemeFeatures{}, true, false, 1, 0, 0, {InPlaceInit, {
         ThemeFeature::EventLayer
     }}, false},
+    {"early event layer only", ThemeFeature::EarlyEventLayer, ThemeFeature::EarlyEventLayer, true, false, 1, 0, 0, {InPlaceInit, {
+        ThemeFeature::EarlyEventLayer
+    }}, false},
+    {"early event layer only, everything supported", ThemeFeature::EarlyEventLayer, ~ThemeFeatures{}, true, false, 1, 0, 0, {InPlaceInit, {
+        ThemeFeature::EarlyEventLayer
+    }}, false},
+    {"event layer + early event layer", ThemeFeature::EventLayer|ThemeFeature::EarlyEventLayer, ThemeFeature::EventLayer|ThemeFeature::EarlyEventLayer, true, false, 2, 0, 0, {InPlaceInit, {
+        ThemeFeature::EventLayer|ThemeFeature::EarlyEventLayer
+    }}, false},
+    {"event layer + early event layer, applied gradually, everything supported", ThemeFeature::EventLayer|ThemeFeature::EarlyEventLayer, ~ThemeFeatures{}, true, false, 2, 0, 0, {InPlaceInit, {
+        ThemeFeature::EarlyEventLayer,
+        ThemeFeature::EventLayer
+    }}, false},
 
     {"layout layer only", ThemeFeature::LayoutLayer, ThemeFeature::LayoutLayer, true, false, 1, 0, 0, {InPlaceInit, {
         ThemeFeature::LayoutLayer
@@ -340,29 +356,30 @@ const struct {
     /* Explicitly verifying the case with background layer disabled and thus
        base layer used for it instead, to catch various layer aliasing edge
        cases */
-    {"everything except background layer (and its animations)", ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), true, false, 5, 2, 3, {InPlaceInit, {
+    {"everything except background layer (and its animations)", ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), true, false, 6, 2, 3, {InPlaceInit, {
         ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations)
     }}, true},
-    {"everything except background layer (and its animations), applied gradually", ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), true, false, 5, 2, 3, {InPlaceInit, {
+    {"everything except background layer (and its animations), applied gradually", ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), true, false, 6, 2, 3, {InPlaceInit, {
         ThemeFeature::TextLayer,
         ThemeFeature::BaseLayer,
         ThemeFeature::GenericLayouter,
         ThemeFeature::DataLayer,
         ThemeFeature::LayoutLayer,
         ThemeFeature::TextLayerAnimations,
+        ThemeFeature::EarlyEventLayer,
         ThemeFeature::NodeAnimations,
         ThemeFeature::SnapLayouter,
         ThemeFeature::BaseLayerAnimations,
         ThemeFeature::EventLayer,
     }}, true},
-    {"everything except background layer (and its animations), everything supported", ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), ~ThemeFeatures{}, true, false, 5, 2, 3, {InPlaceInit, {
+    {"everything except background layer (and its animations), everything supported", ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations), ~ThemeFeatures{}, true, false, 6, 2, 3, {InPlaceInit, {
         ~(ThemeFeature::BackgroundLayer|ThemeFeature::BackgroundLayerAnimations)
     }}, true},
 
-    {"everything except base layer (and its animations)", ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), true, false, 5, 2, 3, {InPlaceInit, {
+    {"everything except base layer (and its animations)", ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), true, false, 6, 2, 3, {InPlaceInit, {
         ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations)
     }}, true},
-    {"everything except base layer (and its animations), applied gradually", ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), true, true, 5, 2, 3, {InPlaceInit, {
+    {"everything except base layer (and its animations), applied gradually", ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), true, true, 6, 2, 3, {InPlaceInit, {
         ThemeFeature::TextLayer,
         /* Because this is applied later, an explicit compositing framebuffer
            has to be supplied */
@@ -370,24 +387,25 @@ const struct {
         ThemeFeature::GenericLayouter,
         ThemeFeature::LayoutLayer,
         ThemeFeature::TextLayerAnimations,
+        ThemeFeature::EarlyEventLayer,
         ThemeFeature::DataLayer,
         ThemeFeature::NodeAnimations,
         ThemeFeature::SnapLayouter,
         ThemeFeature::BackgroundLayerAnimations,
         ThemeFeature::EventLayer,
     }}, true},
-    {"everything except base layer (and its animations), everything supported", ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), ~ThemeFeatures{}, true, false, 5, 2, 3, {InPlaceInit, {
+    {"everything except base layer (and its animations), everything supported", ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations), ~ThemeFeatures{}, true, false, 6, 2, 3, {InPlaceInit, {
         ~(ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations)
     }}, true},
 
-    {"everything", ~ThemeFeatures{}, ~ThemeFeatures{}, true, false, 6, 2, 4, {InPlaceInit, {
+    {"everything", ~ThemeFeatures{}, ~ThemeFeatures{}, true, false, 7, 2, 4, {InPlaceInit, {
         ~ThemeFeatures{}
     }}, true},
-    {"everything, implicit font manager", ~ThemeFeatures{}, ~ThemeFeatures{}, true, false, 6, 2, 4, {InPlaceInit, {
+    {"everything, implicit font manager", ~ThemeFeatures{}, ~ThemeFeatures{}, true, false, 7, 2, 4, {InPlaceInit, {
         ~ThemeFeatures{}
     }}, false},
 
-    {"everything, applied gradually", ~ThemeFeatures{}, ~ThemeFeatures{}, true, true, 6, 2, 4, {InPlaceInit, {
+    {"everything, applied gradually", ~ThemeFeatures{}, ~ThemeFeatures{}, true, true, 7, 2, 4, {InPlaceInit, {
         ThemeFeature::TextLayer,
         /* Because this is applied later, an explicit compositing framebuffer
            has to be supplied */
@@ -399,11 +417,12 @@ const struct {
         ThemeFeature::DataLayer,
         ThemeFeature::SnapLayouter,
         ThemeFeature::BackgroundLayerAnimations,
+        ThemeFeature::EarlyEventLayer,
         ThemeFeature::BaseLayer,
         ThemeFeature::LayoutLayer,
         ThemeFeature::BaseLayerAnimations,
     }}, true},
-    {"everything, applied gradually, implicit font manager", ~ThemeFeatures{}, ~ThemeFeatures{}, true, true, 6, 2, 4, {InPlaceInit, {
+    {"everything, applied gradually, implicit font manager", ~ThemeFeatures{}, ~ThemeFeatures{}, true, true, 7, 2, 4, {InPlaceInit, {
         ThemeFeature::TextLayer,
         /* Because this is applied later, an explicit compositing framebuffer
            has to be supplied */
@@ -414,6 +433,7 @@ const struct {
         ThemeFeature::NodeAnimations,
         ThemeFeature::SnapLayouter,
         ThemeFeature::BackgroundLayerAnimations,
+        ThemeFeature::EarlyEventLayer,
         ThemeFeature::DataLayer,
         ThemeFeature::BaseLayer,
         ThemeFeature::LayoutLayer,
@@ -424,12 +444,12 @@ const struct {
         ThemeFeature::BaseLayer|ThemeFeature::BaseLayerAnimations|ThemeFeature::EventLayer|ThemeFeature::SnapLayouter
     }}, true},
 
-    {"everything, implicitly", ~ThemeFeatures{}, ~ThemeFeatures{}, true, false, 6, 2, 4, {}, true},
-    {"everything, implicitl, implicit font manager", ~ThemeFeatures{}, ~ThemeFeatures{}, true, false, 6, 2, 4, {}, false},
-    {"everything, implicitly, application failed", ~ThemeFeatures{}, ~ThemeFeatures{}, false, false, 6, 2, 4, {}, true},
+    {"everything, implicitly", ~ThemeFeatures{}, ~ThemeFeatures{}, true, false, 7, 2, 4, {}, true},
+    {"everything, implicitl, implicit font manager", ~ThemeFeatures{}, ~ThemeFeatures{}, true, false, 7, 2, 4, {}, false},
+    {"everything, implicitly, application failed", ~ThemeFeatures{}, ~ThemeFeatures{}, false, false, 7, 2, 4, {}, true},
     {"everything, implicitly, only unknown feature supported", ThemeFeatures{0x8000}, ThemeFeatures{0x8000}, true, false, 0, 0, 0, {}, true},
     {"everything, implicitly, only base layer supported", ThemeFeature::BaseLayer, ThemeFeature::BaseLayer, true, false, 1, 0, 0, {}, false},
-    {"everything, implicitly, everything except text layer (and its animations) supported", ~(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations), ~(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations), true, false, 5, 2, 3, {}, false},
+    {"everything, implicitly, everything except text layer (and its animations) supported", ~(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations), ~(ThemeFeature::TextLayer|ThemeFeature::TextLayerAnimations), true, false, 6, 2, 3, {}, false},
 };
 
 UserInterfaceGLTest::UserInterfaceGLTest() {
@@ -471,6 +491,7 @@ UserInterfaceGLTest::UserInterfaceGLTest() {
               &UserInterfaceGLTest::setThemeTextLayerStyleAnimationsTextLayerNotPresentNotApplied,
               &UserInterfaceGLTest::setThemeTextLayerStyleAnimationsTextLayerNoDynamicStyles,
               &UserInterfaceGLTest::setThemeEventLayerAlreadyPresent,
+              &UserInterfaceGLTest::setThemeEarlyEventLayerAlreadyPresent,
               &UserInterfaceGLTest::setThemeLayoutLayerAlreadyPresent,
               &UserInterfaceGLTest::setThemeSnapLayouterAlreadyPresent,
               &UserInterfaceGLTest::setThemeGenericLayouterAlreadyPresent,
@@ -780,6 +801,8 @@ void UserInterfaceGLTest::createAlreadyCreated() {
         ui.setTextLayerInstance(Containers::pointer<TextLayerGL>(ui.createLayer(), textLayerShared));
     if(data.features >= ThemeFeature::EventLayer)
         ui.setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
+    if(data.features >= ThemeFeature::EarlyEventLayer)
+        ui.setEarlyEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
     if(data.features >= ThemeFeature::LayoutLayer)
         ui.setLayoutLayerInstance(Containers::pointer<LayoutLayer>(ui.createLayer(), 1u));
     if(data.features >= ThemeFeature::SnapLayouter)
@@ -1492,6 +1515,30 @@ void UserInterfaceGLTest::setThemeEventLayerAlreadyPresent() {
     Error redirectError{&out};
     ui.trySetTheme(theme, &_fontManager);
     CORRADE_COMPARE(out, "Ui::UserInterfaceGL::trySetTheme(): event layer already present\n");
+}
+
+void UserInterfaceGLTest::setThemeEarlyEventLayerAlreadyPresent() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    UserInterfaceGL ui{NoCreate};
+    ui.setSize({200, 300})
+      .setEarlyEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
+
+    struct: AbstractTheme {
+        ThemeFeatures doFeatures() const override { return ThemeFeature::EarlyEventLayer; }
+        bool doApply(UserInterface&, ThemeFeatures, PluginManager::Manager<Text::AbstractFont>*) const override {
+            CORRADE_FAIL("This shouldn't get called.");
+            return {};
+        }
+    } theme;
+
+    /* Capture correct function name */
+    CORRADE_VERIFY(true);
+
+    Containers::String out;
+    Error redirectError{&out};
+    ui.trySetTheme(theme, &_fontManager);
+    CORRADE_COMPARE(out, "Ui::UserInterfaceGL::trySetTheme(): early event layer already present\n");
 }
 
 void UserInterfaceGLTest::setThemeLayoutLayerAlreadyPresent() {

@@ -89,6 +89,10 @@ struct UserInterfaceTest: TestSuite::Tester {
     void setEventLayerInstanceInvalid();
     void eventLayerInvalid();
 
+    void setEarlyEventLayerInstance();
+    void setEarlyEventLayerInstanceInvalid();
+    void earlyEventLayerInvalid();
+
     void setLayoutLayerInstance();
     void setLayoutLayerInstanceInvalid();
     void layoutLayerInvalid();
@@ -160,6 +164,10 @@ UserInterfaceTest::UserInterfaceTest() {
               &UserInterfaceTest::setEventLayerInstanceInvalid,
               &UserInterfaceTest::eventLayerInvalid,
 
+              &UserInterfaceTest::setEarlyEventLayerInstance,
+              &UserInterfaceTest::setEarlyEventLayerInstanceInvalid,
+              &UserInterfaceTest::earlyEventLayerInvalid,
+
               &UserInterfaceTest::setLayoutLayerInstance,
               &UserInterfaceTest::setLayoutLayerInstanceInvalid,
               &UserInterfaceTest::layoutLayerInvalid,
@@ -200,6 +208,7 @@ void UserInterfaceTest::construct() {
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasTextLayerStyleAnimator());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
     CORRADE_VERIFY(!ui.hasSnapLayouter());
     CORRADE_VERIFY(!ui.hasGenericLayouter());
@@ -261,6 +270,7 @@ void UserInterfaceTest::setDataLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
 
     LayerHandle handle = ui.createLayer();
@@ -274,6 +284,7 @@ void UserInterfaceTest::setDataLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
     CORRADE_COMPARE(&ui.layer(handle), pointer);
     CORRADE_COMPARE(&ui.dataLayer(), pointer);
@@ -333,6 +344,7 @@ void UserInterfaceTest::setBackgroundLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
 
     LayerHandle handle = ui.createLayer();
@@ -346,6 +358,7 @@ void UserInterfaceTest::setBackgroundLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
     CORRADE_COMPARE(&ui.layer(handle), pointer);
     CORRADE_COMPARE(&ui.backgroundLayer(), pointer);
@@ -674,6 +687,7 @@ void UserInterfaceTest::setBaseLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
 
     LayerHandle handle = ui.createLayer();
@@ -687,6 +701,7 @@ void UserInterfaceTest::setBaseLayerInstance() {
     CORRADE_VERIFY(ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
     CORRADE_COMPARE(&ui.layer(handle), pointer);
     CORRADE_COMPARE(&ui.baseLayer(), pointer);
@@ -877,6 +892,7 @@ void UserInterfaceTest::setTextLayerInstance() {
     CORRADE_VERIFY(!ui.hasBackgroundLayer());
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
 
@@ -890,6 +906,7 @@ void UserInterfaceTest::setTextLayerInstance() {
     CORRADE_VERIFY(!ui.hasBackgroundLayer());
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(ui.hasTextLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
     CORRADE_COMPARE(&ui.layer(handle), pointer);
@@ -1087,6 +1104,7 @@ void UserInterfaceTest::setEventLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
 
     LayerHandle handle = ui.createLayer();
@@ -1100,6 +1118,7 @@ void UserInterfaceTest::setEventLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
     CORRADE_COMPARE(&ui.layer(handle), pointer);
     CORRADE_COMPARE(&ui.eventLayer(), pointer);
@@ -1137,6 +1156,70 @@ void UserInterfaceTest::eventLayerInvalid() {
     CORRADE_COMPARE(out, "Ui::UserInterface::eventLayer(): no instance set\n");
 }
 
+void UserInterfaceTest::setEarlyEventLayerInstance() {
+    struct Interface: UserInterface {
+        explicit Interface(NoCreateT): UserInterface{NoCreate} {}
+    } ui{NoCreate};
+    const UserInterface& cui = ui;
+    CORRADE_COMPARE(ui.layerCapacity(), 0);
+    CORRADE_COMPARE(ui.layerUsedCount(), 0);
+    CORRADE_VERIFY(!ui.hasDataLayer());
+    CORRADE_VERIFY(!ui.hasBackgroundLayer());
+    CORRADE_VERIFY(!ui.hasBaseLayer());
+    CORRADE_VERIFY(!ui.hasTextLayer());
+    CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
+    CORRADE_VERIFY(!ui.hasLayoutLayer());
+
+    LayerHandle handle = ui.createLayer();
+    Containers::Pointer<EventLayer> layer{InPlaceInit, handle};
+    EventLayer* pointer = layer.get();
+    ui.setEarlyEventLayerInstance(Utility::move(layer));
+    CORRADE_COMPARE(ui.layerCapacity(), 1);
+    CORRADE_COMPARE(ui.layerUsedCount(), 1);
+    CORRADE_VERIFY(!ui.hasDataLayer());
+    CORRADE_VERIFY(!ui.hasBackgroundLayer());
+    CORRADE_VERIFY(!ui.hasBaseLayer());
+    CORRADE_VERIFY(!ui.hasTextLayer());
+    CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(ui.hasEarlyEventLayer());
+    CORRADE_VERIFY(!ui.hasLayoutLayer());
+    CORRADE_COMPARE(&ui.layer(handle), pointer);
+    CORRADE_COMPARE(&ui.earlyEventLayer(), pointer);
+    CORRADE_COMPARE(&cui.earlyEventLayer(), pointer);
+}
+
+void UserInterfaceTest::setEarlyEventLayerInstanceInvalid() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    struct Interface: UserInterface {
+        explicit Interface(NoCreateT): UserInterface{NoCreate} {}
+    } ui{NoCreate};
+    ui.setEarlyEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
+
+    Containers::String out;
+    Error redirectError{&out};
+    ui.setEarlyEventLayerInstance(nullptr);
+    ui.setEarlyEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
+    CORRADE_COMPARE_AS(out,
+        "Ui::UserInterface::setEarlyEventLayerInstance(): instance is null\n"
+        "Ui::UserInterface::setEarlyEventLayerInstance(): instance already set\n",
+        TestSuite::Compare::String);
+}
+
+void UserInterfaceTest::earlyEventLayerInvalid() {
+    CORRADE_SKIP_IF_NO_ASSERT();
+
+    struct Interface: UserInterface {
+        explicit Interface(NoCreateT): UserInterface{NoCreate} {}
+    } ui{NoCreate};
+
+    Containers::String out;
+    Error redirectError{&out};
+    ui.earlyEventLayer();
+    CORRADE_COMPARE(out, "Ui::UserInterface::earlyEventLayer(): no instance set\n");
+}
+
 void UserInterfaceTest::setLayoutLayerInstance() {
     struct Interface: UserInterface {
         explicit Interface(NoCreateT): UserInterface{NoCreate} {}
@@ -1149,6 +1232,7 @@ void UserInterfaceTest::setLayoutLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
 
     LayerHandle handle = ui.createLayer();
@@ -1162,6 +1246,7 @@ void UserInterfaceTest::setLayoutLayerInstance() {
     CORRADE_VERIFY(!ui.hasBaseLayer());
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(ui.hasLayoutLayer());
     CORRADE_COMPARE(&ui.layer(handle), pointer);
     CORRADE_COMPARE(&ui.layoutLayer(), pointer);

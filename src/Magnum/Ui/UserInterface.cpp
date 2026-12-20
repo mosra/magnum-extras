@@ -305,6 +305,30 @@ UserInterface& UserInterface::setEventLayerInstance(Containers::Pointer<EventLay
     return *this;
 }
 
+bool UserInterface::hasEarlyEventLayer() const {
+    return _state->earlyEventLayer;
+}
+
+const EventLayer& UserInterface::earlyEventLayer() const {
+    CORRADE_ASSERT(_state->earlyEventLayer,
+        "Ui::UserInterface::earlyEventLayer(): no instance set", *_state->earlyEventLayer);
+    return *_state->earlyEventLayer;
+}
+
+EventLayer& UserInterface::earlyEventLayer() {
+    return const_cast<EventLayer&>(const_cast<const UserInterface&>(*this).earlyEventLayer());
+}
+
+UserInterface& UserInterface::setEarlyEventLayerInstance(Containers::Pointer<EventLayer>&& instance) {
+    CORRADE_ASSERT(instance,
+        "Ui::UserInterface::setEarlyEventLayerInstance(): instance is null", *this);
+    CORRADE_ASSERT(!_state->earlyEventLayer,
+        "Ui::UserInterface::setEarlyEventLayerInstance(): instance already set", *this);
+    _state->earlyEventLayer = instance.get();
+    setLayerInstance(Utility::move(instance));
+    return *this;
+}
+
 bool UserInterface::hasLayoutLayer() const {
     return _state->layoutLayer;
 }

@@ -141,9 +141,21 @@ enum class ThemeFeature: UnsignedShort {
      * Event layer. Ensures an @ref EventLayer instance is set up on the
      * @ref UserInterface.
      * @see @ref UserInterface::eventLayer(),
-     *      @ref UserInterface::hasEventLayer()
+     *      @ref UserInterface::hasEventLayer(),
+     *      @ref ThemeFeature::EarlyEventLayer
      */
     EventLayer = 1 << 7,
+
+    /**
+     * Early event layer. Ensures an early @ref EventLayer instance is set up
+     * on the @ref UserInterface. Compared to @ref ThemeFeature::EventLayer is
+     * meant to be used by widget implementations for events that need to get
+     * processed before any user-supplied event handlers attached to the same
+     * nodes.
+     * @see @ref UserInterface::earlyEventLayer(),
+     *      @ref UserInterface::hasEarlyEventLayer()
+     */
+    EarlyEventLayer = 1 << 8,
 
     /**
      * Layout layer. Ensures a @ref LayoutLayer instance is set up on the
@@ -152,7 +164,7 @@ enum class ThemeFeature: UnsignedShort {
      * @see @ref UserInterface::layoutLayer(),
      *      @ref UserInterface::hasLayoutLayer()
      */
-    LayoutLayer = 1 << 8,
+    LayoutLayer = 1 << 9,
 
     /**
      * Snap layouter. Ensures a @ref SnapLayouter instance is set up on the
@@ -160,7 +172,7 @@ enum class ThemeFeature: UnsignedShort {
      * @see @ref UserInterface::snapLayouter(),
      *      @ref UserInterface::hasSnapLayouter()
      */
-    SnapLayouter = 1 << 9,
+    SnapLayouter = 1 << 10,
 
     /**
      * Generic layouter. Ensures a @ref GenericLayouter instance is set up on
@@ -168,7 +180,7 @@ enum class ThemeFeature: UnsignedShort {
      * @see @ref UserInterface::genericLayouter(),
      *      @ref UserInterface::hasGenericLayouter()
      */
-    GenericLayouter = 1 << 10,
+    GenericLayouter = 1 << 11,
 
     /**
      * Node animations. Ensures a @ref NodeAnimator instance is set up on the
@@ -176,7 +188,7 @@ enum class ThemeFeature: UnsignedShort {
      * @see @ref UserInterface::nodeAnimator(),
      *      @ref UserInterface::hasNodeAnimator()
      */
-    NodeAnimations = 1 << 11,
+    NodeAnimations = 1 << 12,
 };
 
 /**
@@ -202,6 +214,7 @@ typedef Containers::EnumSet<ThemeFeature
       UnsignedInt(ThemeFeature::TextLayer)|
       UnsignedInt(ThemeFeature::TextLayerAnimations)|
       UnsignedInt(ThemeFeature::EventLayer)|
+      UnsignedInt(ThemeFeature::EarlyEventLayer)|
       UnsignedInt(ThemeFeature::LayoutLayer)|
       UnsignedInt(ThemeFeature::SnapLayouter)|
       UnsignedInt(ThemeFeature::GenericLayouter)|

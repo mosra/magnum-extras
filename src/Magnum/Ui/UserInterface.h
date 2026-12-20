@@ -48,8 +48,9 @@ either of the classes for more information.
 Builtin widgets, deriving from the @ref Widget class, have access to this
 instance through @ref BasicWidget::ui() and depending on theme setup generally
 assume that most of @ref dataLayer(), @ref backgroundLayer(), @ref baseLayer(),
-@ref textLayer(), @ref eventLayer(), @ref layoutLayer(), @ref snapLayouter(),
-@ref genericLayouter(), @ref nodeAnimator(), @ref backgroundLayerStyleAnimator(),
+@ref textLayer(), @ref earlyEventLayer(), @ref eventLayer(),
+@ref layoutLayer(), @ref snapLayouter(), @ref genericLayouter(),
+@ref nodeAnimator(), @ref backgroundLayerStyleAnimator(),
 @ref baseLayerStyleAnimator() and @ref textLayerStyleAnimator() is available
 for use.
 */
@@ -359,7 +360,8 @@ class MAGNUM_UI_EXPORT UserInterface: public AbstractUserInterface {
         /**
          * @brief Whether an event layer instance has been set
          *
-         * @see @ref eventLayer(), @ref setEventLayerInstance()
+         * @see @ref eventLayer(), @ref setEventLayerInstance(),
+         *      @ref hasEarlyEventLayer()
          */
         bool hasEventLayer() const;
 
@@ -370,7 +372,7 @@ class MAGNUM_UI_EXPORT UserInterface: public AbstractUserInterface {
          * @ref setEventLayerInstance() or transitively by
          * @ref UserInterfaceGL::setTheme(), @relativeref{UserInterfaceGL,create()}
          * or a @ref UserInterfaceGL constructor taking a theme instance.
-         * @see @ref ThemeFeature::EventLayer
+         * @see @ref ThemeFeature::EventLayer, @ref earlyEventLayer()
          */
         EventLayer& eventLayer();
         const EventLayer& eventLayer() const; /**< @overload */
@@ -384,9 +386,47 @@ class MAGNUM_UI_EXPORT UserInterface: public AbstractUserInterface {
          * @relativeref{UserInterfaceGL,create()} or a @ref UserInterfaceGL
          * constructor taking a theme instance. The instance is subsequently
          * available through @ref eventLayer().
-         * @see @ref hasEventLayer(), @ref ThemeFeature::EventLayer
+         * @see @ref hasEventLayer(), @ref ThemeFeature::EventLayer,
+         *      @ref setEarlyEventLayerInstance()
          */
         UserInterface& setEventLayerInstance(Containers::Pointer<EventLayer>&& instance);
+
+        /**
+         * @brief Whether an early event layer instance has been set
+         *
+         * @see @ref eventLayer(), @ref setEventLayerInstance(),
+         *      @ref hasEventLayer()
+         */
+        bool hasEarlyEventLayer() const;
+
+        /**
+         * @brief Early event layer instance
+         *
+         * Compared to @ref eventLayer() is meant to be used by widget
+         * implementations for events that need to get processed before any
+         * user-supplied event handlers attached to the same nodes. Expects
+         * that an instance has been set, either by
+         * @ref setEarlyEventLayerInstance() or transitively by
+         * @ref UserInterfaceGL::setTheme(), @relativeref{UserInterfaceGL,create()}
+         * or a @ref UserInterfaceGL constructor taking a theme instance.
+         * @see @ref ThemeFeature::EarlyEventLayer
+         */
+        EventLayer& earlyEventLayer();
+        const EventLayer& earlyEventLayer() const; /**< @overload */
+
+        /**
+         * @brief Set an early event layer instance
+         * @return Reference to self (for method chaining)
+         *
+         * Expects that the instance hasn't been set yet, either by this
+         * function or transitively either by @ref UserInterfaceGL::setTheme(),
+         * @relativeref{UserInterfaceGL,create()} or a @ref UserInterfaceGL
+         * constructor taking a theme instance. The instance is subsequently
+         * available through @ref earlyEventLayer().
+         * @see @ref hasEarlyEventLayer(), @ref ThemeFeature::EarlyEventLayer,
+         *      @ref setEventLayerInstance()
+         */
+        UserInterface& setEarlyEventLayerInstance(Containers::Pointer<EventLayer>&& instance);
 
         /**
          * @brief Whether a layout layer instance has been set

@@ -95,6 +95,7 @@ bool UserInterfaceGL::tryCreateInternal(const AbstractTheme& theme, const ThemeF
         !state.baseLayer &&
         !state.textLayer &&
         !state.eventLayer &&
+        !state.earlyEventLayer &&
         !state.layoutLayer &&
         !state.snapLayouter &&
         !state.genericLayouter &&
@@ -267,6 +268,11 @@ bool UserInterfaceGL::trySetTheme(const AbstractTheme& theme, const ThemeFeature
         CORRADE_ASSERT(!state.eventLayer,
             "Ui::UserInterfaceGL::trySetTheme(): event layer already present", {});
         setEventLayerInstance(Containers::pointer<EventLayer>(createLayer()));
+    }
+    if(features >= ThemeFeature::EarlyEventLayer) {
+        CORRADE_ASSERT(!state.earlyEventLayer,
+            "Ui::UserInterfaceGL::trySetTheme(): early event layer already present", {});
+        setEarlyEventLayerInstance(Containers::pointer<EventLayer>(createLayer()));
     }
     if(features >= ThemeFeature::LayoutLayer) {
         CORRADE_ASSERT(!state.layoutLayer,

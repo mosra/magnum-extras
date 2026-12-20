@@ -59,6 +59,7 @@ struct UserInterface::State {
     TextLayer* textLayer{};
     TextLayerStyleAnimator* textLayerStyleAnimator{};
     EventLayer* eventLayer{};
+    EventLayer* earlyEventLayer{};
     LayoutLayer* layoutLayer{};
     SnapLayouter* snapLayouter{};
     GenericLayouter* genericLayouter{};

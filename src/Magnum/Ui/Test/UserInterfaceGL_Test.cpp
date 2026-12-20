@@ -64,6 +64,7 @@ void UserInterfaceGL_Test::constructNoCreate() {
     CORRADE_VERIFY(!ui.hasTextLayer());
     CORRADE_VERIFY(!ui.hasTextLayerStyleAnimator());
     CORRADE_VERIFY(!ui.hasEventLayer());
+    CORRADE_VERIFY(!ui.hasEarlyEventLayer());
     CORRADE_VERIFY(!ui.hasLayoutLayer());
     CORRADE_VERIFY(!ui.hasSnapLayouter());
     CORRADE_VERIFY(!ui.hasGenericLayouter());
