@@ -96,7 +96,8 @@ set(MagnumUi_GracefulAssert_SRCS
     TextLayerAnimator.cpp
     TextProperties.cpp
     UserInterface.cpp
-    Widget.cpp)
+    Widget.cpp
+    Window.cpp)
 
 set(MagnumUi_HEADERS
     AbstractAnimator.h
@@ -146,6 +147,7 @@ set(MagnumUi_HEADERS
     UserInterface.h
     Ui.h
     Widget.h
+    Window.h
     visibility.h)
 
 set(MagnumUi_PRIVATE_HEADERS

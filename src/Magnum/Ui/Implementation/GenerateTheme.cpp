@@ -1245,6 +1245,189 @@ void dark(Containers::ArrayView<Ui::BaseLayerStyleUniform> baseUniforms, Contain
         .setCornerRadius(cornerRadius);
 
     layoutStyles[Int(LayoutStyle::Panel)].padding = contentWidgetPadding;
+
+    /* Window -------------------------------------------------------------- */
+
+    /* Window is --default-color for a draggable title, --dim-color for
+       non-draggable and --default-filled-background-color for contents, with
+       some transparency. Disabled variant the same as elsewhere, with less
+       opacity. */
+    const Float windowOpacity = 0.6f;
+    for(auto&& i: {BaseStyle::WindowTitle,
+                   BaseStyle::WindowTitleCollapsed})
+        baseUniforms[Int(i)].setColor({0x747474_rgbf, windowOpacity});
+    for(auto&& i: {BaseStyle::WindowTitleDisabled,
+                   BaseStyle::WindowTitleCollapsedDisabled})
+        baseUniforms[Int(i)].setColor({0x747474_rgbf, disabledOpacity});
+    for(auto&& i: {BaseStyle::WindowTitleDraggable,
+                   BaseStyle::WindowTitleDraggablePressed,
+                   BaseStyle::WindowTitleDraggableCollapsed,
+                   BaseStyle::WindowTitleDraggableCollapsedPressed})
+        baseUniforms[Int(i)].setColor({0xdcdcdc_rgbf, windowOpacity});
+    /* Hovered & pressed title gets the regular opacity to look consistently
+       with various buttons */
+    for(auto&& i: {BaseStyle::WindowTitleDraggableHovered,
+                   BaseStyle::WindowTitleDraggablePressedHovered,
+                   BaseStyle::WindowTitleDraggableCollapsedHovered,
+                   BaseStyle::WindowTitleDraggableCollapsedPressedHovered})
+        baseUniforms[Int(i)].setColor({0xa5c9ea_rgbf, baseOpacity});
+    for(auto&& i: {BaseStyle::WindowTitleDraggableDisabled,
+                   BaseStyle::WindowTitleDraggableCollapsedDisabled})
+        baseUniforms[Int(i)].setColor({0xdcdcdc_rgbf, disabledOpacity});
+    baseUniforms[Int(BaseStyle::WindowContents)].setColor({0x34424d_rgbf, windowOpacity});
+    baseUniforms[Int(BaseStyle::WindowContentsDisabled)].setColor({0x34424d_rgbf, disabledOpacity});
+
+    /* Corner radius. If collapsed, the title has the same radius on all
+       corners, otherwise it's split between title and contents. */
+    for(auto&& i: {BaseStyle::WindowTitle,
+                   BaseStyle::WindowTitleDisabled,
+                   BaseStyle::WindowTitleDraggable,
+                   BaseStyle::WindowTitleDraggableHovered,
+                   BaseStyle::WindowTitleDraggablePressed,
+                   BaseStyle::WindowTitleDraggablePressedHovered,
+                   BaseStyle::WindowTitleDraggableDisabled})
+        baseUniforms[Int(i)].setCornerRadius({cornerRadius, 0.0f, cornerRadius, 0.0f});
+    for(auto&& i: {BaseStyle::WindowContents,
+                   BaseStyle::WindowContentsDisabled})
+        baseUniforms[Int(i)].setCornerRadius({0.0f, cornerRadius, 0.0f, cornerRadius});
+    for(auto&& i: {BaseStyle::WindowTitleCollapsed,
+                   BaseStyle::WindowTitleCollapsedDisabled,
+                   BaseStyle::WindowTitleDraggableCollapsed,
+                   BaseStyle::WindowTitleDraggableCollapsedHovered,
+                   BaseStyle::WindowTitleDraggableCollapsedPressed,
+                   BaseStyle::WindowTitleDraggableCollapsedPressedHovered,
+                   BaseStyle::WindowTitleDraggableCollapsedDisabled})
+        baseUniforms[Int(i)].setCornerRadius(cornerRadius);
+
+    /* Window title buttons. Inactive has no background (or, sharing the color
+       of title background and icon color same as title text), hovered /
+       pressed gets the same style as hovered / pressed draggable title,
+       including the opacity */
+    const Float windowTitleButtonSize = 24.0f;
+    for(auto&& i: {BaseStyle::WindowButton,
+                   BaseStyle::WindowButtonPressed,
+                   BaseStyle::WindowButtonDisabled,
+                   BaseStyle::WindowButtonHovered,
+                   BaseStyle::WindowButtonPressedHovered,
+                   BaseStyle::WindowCloseButton,
+                   BaseStyle::WindowCloseButtonPressed,
+                   BaseStyle::WindowCloseButtonDisabled,
+                   BaseStyle::WindowCloseButtonHovered,
+                   BaseStyle::WindowCloseButtonPressedHovered})
+        baseUniforms[Int(i)].setCornerRadius(windowTitleButtonSize*0.5f);
+    for(auto&& i: {BaseStyle::WindowButton,
+                   BaseStyle::WindowButtonPressed,
+                   BaseStyle::WindowButtonDisabled})
+        baseUniforms[Int(i)].setColor(0x00000000_rgbaf);
+    for(auto&& i: {BaseStyle::WindowButtonHovered,
+                   BaseStyle::WindowButtonPressedHovered})
+        baseUniforms[Int(i)].setColor({0xa5c9ea_rgbf, baseOpacity});
+    for(auto&& i: {TextStyle::WindowIcon,
+                   TextStyle::WindowLabel,
+                   TextStyle::WindowButton,
+                   TextStyle::WindowButtonHovered,
+                   TextStyle::WindowButtonPressed,
+                   TextStyle::WindowButtonPressedHovered})
+        textUniforms[Int(i)].setColor({0x22272e_rgbf, baseOpacity});
+    for(auto&& i: {TextStyle::WindowIconDisabled,
+                   TextStyle::WindowLabelDisabled,
+                   TextStyle::WindowButtonDisabled})
+        textUniforms[Int(i)].setColor({0x22272e_rgbf, disabledOpacity});
+    /* A close button has a red tint */
+    for(auto&& i: {BaseStyle::WindowCloseButton,
+                   BaseStyle::WindowCloseButtonPressed,
+                   BaseStyle::WindowCloseButtonDisabled})
+        baseUniforms[Int(i)].setColor(0x00000000_rgbaf);
+    for(auto&& i: {BaseStyle::WindowCloseButtonHovered,
+                   BaseStyle::WindowCloseButtonPressedHovered})
+        baseUniforms[Int(i)].setColor({0x702b2a_rgbf, baseOpacity});
+    for(auto&& i: {TextStyle::WindowCloseButton,
+                   TextStyle::WindowCloseButtonPressed})
+        textUniforms[Int(i)].setColor({0x702b2a_rgbf, baseOpacity});
+    for(auto&& i: {TextStyle::WindowCloseButtonHovered,
+                   TextStyle::WindowCloseButtonPressedHovered})
+        textUniforms[Int(i)].setColor({0xff9391_rgbf, baseOpacity});
+    textUniforms[Int(TextStyle::WindowCloseButtonDisabled)]
+        .setColor({0x702b2a_rgbf, disabledOpacity});
+
+    /* Window buttons shift by one unit down when pressed along with the
+       background, like checkboxes */
+    const Float windowTitlePadding = 4.0f;
+    for(auto&& i: {BaseStyle::WindowButton,
+                   BaseStyle::WindowButtonDisabled,
+                   BaseStyle::WindowButtonHovered,
+                   BaseStyle::WindowCloseButton,
+                   BaseStyle::WindowCloseButtonDisabled,
+                   BaseStyle::WindowCloseButtonHovered})
+        baseStyles[Int(i)].padding = {0.0f,
+                                      windowTitlePadding,
+                                      0.0f,
+                                      windowTitlePadding};
+    for(auto&& i: {BaseStyle::WindowButtonPressed,
+                   BaseStyle::WindowButtonPressedHovered,
+                   BaseStyle::WindowCloseButtonPressed,
+                   BaseStyle::WindowCloseButtonPressedHovered})
+        baseStyles[Int(i)].padding = {0.0f,
+                                      windowTitlePadding + 1.0f,
+                                      0.0f,
+                                      windowTitlePadding - 1.0f};
+    for(auto&& i: {TextStyle::WindowButtonPressed,
+                   TextStyle::WindowButtonPressedHovered,
+                   TextStyle::WindowCloseButtonPressed,
+                   TextStyle::WindowCloseButtonPressedHovered})
+        textStyles[Int(i)].padding = {0.0f, +1.0f, 0.0f, -1.0f};
+
+    /* Window icon / button font */
+    for(auto&& i: {TextStyle::WindowIcon,
+                   TextStyle::WindowIconDisabled,
+                   TextStyle::WindowButton,
+                   TextStyle::WindowButtonHovered,
+                   TextStyle::WindowButtonPressed,
+                   TextStyle::WindowButtonPressedHovered,
+                   TextStyle::WindowButtonDisabled,
+                   TextStyle::WindowCloseButton,
+                   TextStyle::WindowCloseButtonHovered,
+                   TextStyle::WindowCloseButtonPressed,
+                   TextStyle::WindowCloseButtonPressedHovered,
+                   TextStyle::WindowCloseButtonDisabled})
+        textStyles[Int(i)].font = TextFont::SmallIcon;
+
+    /* Layout. The title node may contain icon & buttons inside, use a padding
+       that matches the TextLayer title padding. The min size is used when
+       no icons or buttons are inside, otherwise the button / icon min size and
+       padding / margin achieve that too. */
+    layoutStyles[Int(LayoutStyle::WindowTitle)].minSize =
+        {0.0f, windowTitleButtonSize + 2*windowTitlePadding};
+    /* The icons should be active in the full title height for good UX but be
+       sufficiently separated from each other horizontally */
+    for(auto&& i: {LayoutStyle::WindowLabel,
+                   LayoutStyle::WindowIcon,
+                   LayoutStyle::WindowButton,
+                   LayoutStyle::WindowCloseButton})
+        layoutStyles[Int(i)].margin = {windowTitlePadding,
+                                       0.0f,
+                                       windowTitlePadding,
+                                       0.0f};
+    layoutStyles[Int(LayoutStyle::WindowIcon)].minSize = {windowTitleButtonSize,
+                                                          windowTitleButtonSize};
+    for(auto&& i: {LayoutStyle::WindowButton,
+                   LayoutStyle::WindowCloseButton})
+        layoutStyles[Int(i)].minSize =
+            {windowTitleButtonSize,
+             windowTitleButtonSize + 2*windowTitlePadding};
+    /* The contents deliberately have a 1 unit gap at the top. If the window
+       has any contents, the padding defines the min size, otherwise it's the
+       same as the title height to look symmetric. */
+    const Float windowContentsGap = 1.0f;
+    layoutStyles[Int(LayoutStyle::WindowContents)].minSize =
+        {0.0f, windowTitleButtonSize + 2*windowTitlePadding};
+    layoutStyles[Int(LayoutStyle::WindowContents)].padding =
+        {contentWidgetPadding.x(),
+         contentWidgetPadding.y() - windowContentsGap,
+         contentWidgetPadding.x(),
+         contentWidgetPadding.y()};
+    layoutStyles[Int(LayoutStyle::WindowContents)].margin =
+        {0.0f, windowContentsGap, 0.0f, 0.0f};
 }
 
 /* The following is a very rudimentary enum-name-to-string conversion code.
@@ -1436,8 +1619,17 @@ int main(int argc, char** argv) {
                         name,
                         printColor(uniform.topColor),
                         uniform.cornerRadius.x()));
-                /* No other variants right now */
-                else CORRADE_ASSERT_UNREACHABLE(__FILE__ ":" CORRADE_LINE_STRING ": unhandled base layer corner radius combination for style" << name, {}); /* LCOV_EXCL_LINE */
+                /* Each edge / corner different */
+                else
+                    arrayAppend(output, Utility::format(
+                        "_c({}, {},\n"
+                           "    {{{:.1f}f, {:.1f}f, {:.1f}f, {:.1f}f}})\n",
+                        name,
+                        printColor(uniform.topColor),
+                        uniform.cornerRadius.x(),
+                        uniform.cornerRadius.y(),
+                        uniform.cornerRadius.z(),
+                        uniform.cornerRadius.w()));
 
             /* Outline */
             } else {
@@ -1772,20 +1964,75 @@ int main(int argc, char** argv) {
                         style.minSize.y(),
                         style.margin.x(),
                         style.margin.y()));
+                /* No margin, just min size and padding (e.g., a widget part
+                   with other contents inside) */
+                else if(style.minSize != Vector2{} &&
+                        style.padding != Vector4{} &&
+                        style.margin == Vector4{})
+                    arrayAppend(output, Utility::format(
+                        "_c({}, {{{:.1f}f, {:.1f}f}}, {{{:.1f}f, {:.1f}f}}, {{}})\n",
+                        name,
+                        style.minSize.x(),
+                        style.minSize.y(),
+                        style.padding.x(),
+                        style.padding.y()));
+                /* Just margin (e.g., a widget part with auto-sized text
+                   inside) */
+                else if(style.minSize == Vector2{} &&
+                        style.padding == Vector4{} &&
+                        style.margin != Vector4{})
+                    arrayAppend(output, Utility::format(
+                        "_c({}, {{}}, {{}}, {{{:.1f}f, {:.1f}f}})\n",
+                        name,
+                        style.margin.x(),
+                        style.margin.y()));
                 /* No other variants right now */
                 else CORRADE_ASSERT_UNREACHABLE(__FILE__ ":" CORRADE_LINE_STRING ": unhandled horizontal/vertical layout combination for style" << name, {}); /* LCOV_EXCL_LINE */
 
             /* Padding / margin on all four sides */
             } else {
-                /* No padding, just min size and margin (i.e., leaf widget) */
+                /* Min size, padding and margin */
                 if(style.minSize != Vector2{} &&
-                   style.padding == Vector4{} &&
+                   style.padding != Vector4{} &&
                    style.margin != Vector4{})
+                    arrayAppend(output, Utility::format(
+                        "_c({}, {{{:.1f}f, {:.1f}f}}, {{{:.1f}f, {:.1f}f, {:.1f}f, {:.1f}f}}, {{{:.1f}f, {:.1f}f, {:.1f}f, {:.1f}f}})\n",
+                        name,
+                        style.minSize.x(),
+                        style.minSize.y(),
+                        style.padding.x(),
+                        style.padding.y(),
+                        style.padding.z(),
+                        style.padding.w(),
+                        style.margin.x(),
+                        style.margin.y(),
+                        style.margin.z(),
+                        style.margin.w()));
+                /* No padding, just min size and margin (i.e., leaf widget) */
+                else if(style.minSize != Vector2{} &&
+                        style.padding == Vector4{} &&
+                        style.margin != Vector4{})
                     arrayAppend(output, Utility::format(
                         "_c({}, {{{:.1f}f, {:.1f}f}}, {{}}, {{{:.1f}f, {:.1f}f, {:.1f}f, {:.1f}f}})\n",
                         name,
                         style.minSize.x(),
                         style.minSize.y(),
+                        style.margin.x(),
+                        style.margin.y(),
+                        style.margin.z(),
+                        style.margin.w()));
+                /* No min size, just padding and margin (e.g., a widget part
+                   with other contents inside) */
+                else if(style.minSize == Vector2{} &&
+                        style.padding != Vector4{} &&
+                        style.margin != Vector4{})
+                    arrayAppend(output, Utility::format(
+                        "_c({}, {{}}, {{{:.1f}f, {:.1f}f, {:.1f}f, {:.1f}f}}, {{{:.1f}f, {:.1f}f, {:.1f}f, {:.1f}f}})\n",
+                        name,
+                        style.padding.x(),
+                        style.padding.y(),
+                        style.padding.z(),
+                        style.padding.w(),
                         style.margin.x(),
                         style.margin.y(),
                         style.margin.z(),

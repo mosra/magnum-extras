@@ -117,6 +117,32 @@ _c(ScrollbarThumbYPressed, {})
 _c(ScrollbarThumbYDisabled, {})
 _c(PanelBackground, {})
 _c(PanelBackgroundDisabled, {})
+_c(WindowTitle, {})
+_c(WindowTitleDisabled, {})
+_c(WindowTitleCollapsed, {})
+_c(WindowTitleCollapsedDisabled, {})
+_c(WindowTitleDraggable, {})
+_c(WindowTitleDraggableHovered, {})
+_c(WindowTitleDraggablePressed, {})
+_c(WindowTitleDraggablePressedHovered, {})
+_c(WindowTitleDraggableDisabled, {})
+_c(WindowTitleDraggableCollapsed, {})
+_c(WindowTitleDraggableCollapsedHovered, {})
+_c(WindowTitleDraggableCollapsedPressed, {})
+_c(WindowTitleDraggableCollapsedPressedHovered, {})
+_c(WindowTitleDraggableCollapsedDisabled, {})
+_c(WindowButton, {0.0f, 4.0f, 0.0f, 4.0f})
+_c(WindowButtonHovered, {0.0f, 4.0f, 0.0f, 4.0f})
+_c(WindowButtonPressed, {0.0f, 5.0f, 0.0f, 3.0f})
+_c(WindowButtonPressedHovered, {0.0f, 5.0f, 0.0f, 3.0f})
+_c(WindowButtonDisabled, {0.0f, 4.0f, 0.0f, 4.0f})
+_c(WindowCloseButton, {0.0f, 4.0f, 0.0f, 4.0f})
+_c(WindowCloseButtonHovered, {0.0f, 4.0f, 0.0f, 4.0f})
+_c(WindowCloseButtonPressed, {0.0f, 5.0f, 0.0f, 3.0f})
+_c(WindowCloseButtonPressedHovered, {0.0f, 5.0f, 0.0f, 3.0f})
+_c(WindowCloseButtonDisabled, {0.0f, 4.0f, 0.0f, 4.0f})
+_c(WindowContents, {})
+_c(WindowContentsDisabled, {})
 #endif
 /* Style -> uniform ID in themeDarkBaseStyleUniforms.h */
 #ifdef _u
@@ -124,5 +150,7 @@ _u(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
    40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58,
    59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77,
-   78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88)
+   78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96,
+   97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112,
+   113, 114)
 #endif

@@ -161,6 +161,20 @@ _c(0xa5c9ea_rgbf) /* InputFlatPasswordFocused */
 _c(0xa5c9ea_rgbf) /* InputFlatPasswordFocusedBlink */
 _c(0xa5c9ea_rgbf) /* InputFlatPasswordPressed */
 _c(0xa5c9eaff_rgbaf*0.3f) /* InputFlatPasswordDisabled */
+_c(0x22272eff_rgbaf*0.8f) /* WindowLabel */
+_c(0x22272eff_rgbaf*0.3f) /* WindowLabelDisabled */
+_c(0x22272eff_rgbaf*0.8f) /* WindowIcon */
+_c(0x22272eff_rgbaf*0.3f) /* WindowIconDisabled */
+_c(0x22272eff_rgbaf*0.8f) /* WindowButton */
+_c(0x22272eff_rgbaf*0.8f) /* WindowButtonHovered */
+_c(0x22272eff_rgbaf*0.8f) /* WindowButtonPressed */
+_c(0x22272eff_rgbaf*0.8f) /* WindowButtonPressedHovered */
+_c(0x22272eff_rgbaf*0.3f) /* WindowButtonDisabled */
+_c(0x702b2aff_rgbaf*0.8f) /* WindowCloseButton */
+_c(0xff9391ff_rgbaf*0.8f) /* WindowCloseButtonHovered */
+_c(0x702b2aff_rgbaf*0.8f) /* WindowCloseButtonPressed */
+_c(0xff9391ff_rgbaf*0.8f) /* WindowCloseButtonPressedHovered */
+_c(0x702b2aff_rgbaf*0.3f) /* WindowCloseButtonDisabled */
 
 /* Editing styles */
 _c() /* InputCursorNone */

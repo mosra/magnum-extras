@@ -47,6 +47,6 @@ _c({1.0f, 2.0f, 1.0f, 2.0f}, 0x5b9dd9ff_rgbaf*0.4f, 4.0f) /* InputSelectionFlat 
 #endif
 /* Style -> selection uniform ID in themeDarkTextStyleUniforms.h */
 #ifdef _u
-_u(133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147,
-   148)
+_u(147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161,
+   162)
 #endif

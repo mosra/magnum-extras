@@ -552,6 +552,13 @@ Transition<BaseStyle> styleTransition(const BaseStyle index) {
         _cHoveredPressedDisabled(ScrollbarY)
         _cHoveredPressedDisabled(ScrollbarThumbX)
         _cHoveredPressedDisabled(ScrollbarThumbY)
+        _cDisabled(WindowTitle)
+        _cDisabled(WindowTitleCollapsed)
+        _cHoveredPressedPressedHoveredDisabled(WindowTitleDraggable)
+        _cHoveredPressedPressedHoveredDisabled(WindowTitleDraggableCollapsed)
+        _cHoveredPressedPressedHoveredDisabled(WindowButton)
+        _cHoveredPressedPressedHoveredDisabled(WindowCloseButton)
+        _cDisabled(WindowContents)
         #undef _cHoveredFocusedDisabled
         #undef _cHoveredPressedPressedHoveredDisabled
         #undef _cHoveredPressedDisabled
@@ -678,6 +685,10 @@ Transition<TextStyle> styleTransition(const TextStyle index) {
         _cHoveredFocusedBlinkPressedDisabled(InputFlatPassword,)
         _cHoveredPressedPressedHoveredDisabled(Checkbox,)
         _cPressedDisabled(CheckboxLabel,)
+        _cDisabled(WindowLabel,)
+        _cDisabled(WindowIcon,)
+        _cHoveredPressedPressedHoveredDisabled(WindowButton,)
+        _cHoveredPressedPressedHoveredDisabled(WindowCloseButton,)
         #undef _cHoveredFocusedBlinkPressedDisabled
         #undef _cHoveredPressedPressedHoveredDisabled
         #undef _cPressedDisabled

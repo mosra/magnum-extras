@@ -146,4 +146,39 @@ _c(ScrollbarThumbYDisabled, 0xdcdcdcff_rgbaf*0.1f, {},
     {10.0f, 2.0f, 2.0f, 2.0f}, {0.0f, 0.0f, 0.0f, 0.0f}, {2.0f, 2.0f, 2.0f, 2.0f})
 _c(PanelBackground, 0x22272eff_rgbaf*0.9f, 4.0f)
 _c(PanelBackgroundDisabled, 0x22272eff_rgbaf*0.3f, 4.0f)
+_c(WindowTitle, 0x747474ff_rgbaf*0.6f,
+    {4.0f, 0.0f, 4.0f, 0.0f})
+_c(WindowTitleDisabled, 0x747474ff_rgbaf*0.3f,
+    {4.0f, 0.0f, 4.0f, 0.0f})
+_c(WindowTitleCollapsed, 0x747474ff_rgbaf*0.6f, 4.0f)
+_c(WindowTitleCollapsedDisabled, 0x747474ff_rgbaf*0.3f, 4.0f)
+_c(WindowTitleDraggable, 0xdcdcdcff_rgbaf*0.6f,
+    {4.0f, 0.0f, 4.0f, 0.0f})
+_c(WindowTitleDraggableHovered, 0xa5c9eaff_rgbaf*0.8f,
+    {4.0f, 0.0f, 4.0f, 0.0f})
+_c(WindowTitleDraggablePressed, 0xdcdcdcff_rgbaf*0.6f,
+    {4.0f, 0.0f, 4.0f, 0.0f})
+_c(WindowTitleDraggablePressedHovered, 0xa5c9eaff_rgbaf*0.8f,
+    {4.0f, 0.0f, 4.0f, 0.0f})
+_c(WindowTitleDraggableDisabled, 0xdcdcdcff_rgbaf*0.3f,
+    {4.0f, 0.0f, 4.0f, 0.0f})
+_c(WindowTitleDraggableCollapsed, 0xdcdcdcff_rgbaf*0.6f, 4.0f)
+_c(WindowTitleDraggableCollapsedHovered, 0xa5c9eaff_rgbaf*0.8f, 4.0f)
+_c(WindowTitleDraggableCollapsedPressed, 0xdcdcdcff_rgbaf*0.6f, 4.0f)
+_c(WindowTitleDraggableCollapsedPressedHovered, 0xa5c9eaff_rgbaf*0.8f, 4.0f)
+_c(WindowTitleDraggableCollapsedDisabled, 0xdcdcdcff_rgbaf*0.3f, 4.0f)
+_c(WindowButton, {}, 12.0f)
+_c(WindowButtonHovered, 0xa5c9eaff_rgbaf*0.8f, 12.0f)
+_c(WindowButtonPressed, {}, 12.0f)
+_c(WindowButtonPressedHovered, 0xa5c9eaff_rgbaf*0.8f, 12.0f)
+_c(WindowButtonDisabled, {}, 12.0f)
+_c(WindowCloseButton, {}, 12.0f)
+_c(WindowCloseButtonHovered, 0x702b2aff_rgbaf*0.8f, 12.0f)
+_c(WindowCloseButtonPressed, {}, 12.0f)
+_c(WindowCloseButtonPressedHovered, 0x702b2aff_rgbaf*0.8f, 12.0f)
+_c(WindowCloseButtonDisabled, {}, 12.0f)
+_c(WindowContents, 0x34424dff_rgbaf*0.6f,
+    {0.0f, 4.0f, 0.0f, 4.0f})
+_c(WindowContentsDisabled, 0x34424dff_rgbaf*0.3f,
+    {0.0f, 4.0f, 0.0f, 4.0f})
 #endif

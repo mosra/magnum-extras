@@ -90,6 +90,7 @@ corrade_add_test(UiTextLayerStyleAnimatorTest TextLayerStyleAnimatorTest.cpp LIB
 corrade_add_test(UiTextPropertiesTest TextPropertiesTest.cpp LIBRARIES MagnumUiTestLib)
 corrade_add_test(UiUserInterfaceTest UserInterfaceTest.cpp LIBRARIES MagnumUiTestLib)
 corrade_add_test(UiWidgetTest WidgetTest.cpp LIBRARIES MagnumUiTestLib)
+corrade_add_test(UiWindowTest WindowTest.cpp LIBRARIES MagnumUiTestLib)
 if(CORRADE_TARGET_EMSCRIPTEN)
     if(CMAKE_VERSION VERSION_LESS 3.13)
         message(FATAL_ERROR "CMake 3.13+ is required in order to specify Emscripten linker options")
@@ -503,7 +504,11 @@ if(MAGNUM_BUILD_GL_TESTS)
             ThemeTestFiles/dark-scrollarea-x.png
             ThemeTestFiles/dark-scrollarea-y.png
             ThemeTestFiles/dark-scrollarea-xy.png)
-    foreach(_widget Button Checkbox Input Label Panel ScrollArea)
+    corrade_add_test(UiWindowGLTest WindowGLTest.cpp
+        FILES
+            ThemeTestFiles/dark-window.png
+            ThemeTestFiles/dark-window-icon.png)
+    foreach(_widget Button Checkbox Input Label Panel ScrollArea Window)
         target_link_libraries(Ui${_widget}GLTest PRIVATE
             MagnumUi
             Magnum::DebugTools

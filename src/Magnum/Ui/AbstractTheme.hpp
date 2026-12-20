@@ -158,6 +158,33 @@ enum class BaseStyle: UnsignedShort {
     PanelBackground,
     PanelBackgroundDisabled,
 
+    WindowTitle,
+    WindowTitleDisabled,
+    WindowTitleCollapsed,
+    WindowTitleCollapsedDisabled,
+    WindowTitleDraggable,
+    WindowTitleDraggableHovered,
+    WindowTitleDraggablePressed,
+    WindowTitleDraggablePressedHovered,
+    WindowTitleDraggableDisabled,
+    WindowTitleDraggableCollapsed,
+    WindowTitleDraggableCollapsedHovered,
+    WindowTitleDraggableCollapsedPressed,
+    WindowTitleDraggableCollapsedPressedHovered,
+    WindowTitleDraggableCollapsedDisabled,
+    WindowButton,
+    WindowButtonHovered,
+    WindowButtonPressed,
+    WindowButtonPressedHovered,
+    WindowButtonDisabled,
+    WindowCloseButton,
+    WindowCloseButtonHovered,
+    WindowCloseButtonPressed,
+    WindowCloseButtonPressedHovered,
+    WindowCloseButtonDisabled,
+    WindowContents,
+    WindowContentsDisabled,
+
     Count /* Style count. Has to stay last. */
 };
 
@@ -320,6 +347,21 @@ enum class TextStyle: UnsignedShort {
     InputFlatPasswordPressed,
     InputFlatPasswordDisabled,
 
+    WindowLabel,
+    WindowLabelDisabled,
+    WindowIcon,
+    WindowIconDisabled,
+    WindowButton,
+    WindowButtonHovered,
+    WindowButtonPressed,
+    WindowButtonPressedHovered,
+    WindowButtonDisabled,
+    WindowCloseButton,
+    WindowCloseButtonHovered,
+    WindowCloseButtonPressed,
+    WindowCloseButtonPressedHovered,
+    WindowCloseButtonDisabled,
+
     Count /* Style count. Has to stay last. */
 };
 
@@ -349,6 +391,13 @@ enum class LayoutStyle: UnsignedShort {
     ScrollbarOnlyY,
     ScrollbarThumbX,
     ScrollbarThumbY,
+
+    WindowTitle,
+    WindowLabel,
+    WindowIcon,
+    WindowButton,
+    WindowCloseButton,
+    WindowContents,
 
     Count /* Style count. Has to stay last. */
 };
