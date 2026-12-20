@@ -248,6 +248,7 @@ WidgetTester::WidgetTester() {
     ui.setBaseLayerInstance(Containers::pointer<TestBaseLayer>(ui.createLayer(), baseLayerShared));
     ui.setTextLayerInstance(Containers::pointer<TestTextLayer>(ui.createLayer(), textLayerShared));
     ui.setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
+    ui.setEarlyEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
     /* If a widget creation asserts due to a style being out of bounds, run the
        UiThemeTest to figure out what the LayoutStyleCount should be updated
        to */

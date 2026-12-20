@@ -231,6 +231,7 @@ void ThemeGLTester::render(NodeHandle(*create)(UserInterface& ui, Int style, Fla
             .setBaseLayerInstance(Containers::pointer<BaseLayerGL>(ui.createLayer(), static_cast<BaseLayerGL::Shared&>(_themeUis[&themeData - _themes.data()].baseLayer().shared())))
             .setTextLayerInstance(Containers::pointer<TextLayerGL>(ui.createLayer(), static_cast<TextLayerGL::Shared&>(_themeUis[&themeData - _themes.data()].textLayer().shared())))
             .setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()))
+            .setEarlyEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()))
             .setLayoutLayerInstance(Containers::pointer<LayoutLayer>(ui.createLayer(), _themeUis[&themeData - _themes.data()].layoutLayer().styleCount()))
             .setSnapLayouterInstance(Containers::pointer<SnapLayouter>(ui.createLayouter()))
             .setGenericLayouterInstance(Containers::pointer<GenericLayouter>(ui.createLayouter()));

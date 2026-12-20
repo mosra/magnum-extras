@@ -172,6 +172,8 @@ const struct {
         ThemeFeature::TextLayerAnimations, 1.0f, 16.0f*2},
     {"event layer", {},
         ThemeFeature::EventLayer, 1.0f, 0.0f},
+    {"early event layer", {},
+        ThemeFeature::EarlyEventLayer, 1.0f, 0.0f},
     {"layout layer", {},
         ThemeFeature::LayoutLayer, 1.0f, 0.0f},
     {"snap layouter", {},
@@ -667,6 +669,7 @@ void ThemeTest::apply() {
     ui.setTextLayerStyleAnimatorInstance(Containers::pointer<TextLayerStyleAnimator>(ui.createAnimator()));
 
     ui.setEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
+    ui.setEarlyEventLayerInstance(Containers::pointer<EventLayer>(ui.createLayer()));
     ui.setLayoutLayerInstance(Containers::pointer<LayoutLayer>(ui.createLayer(), LayoutStyleCount));
     ui.setSnapLayouterInstance(Containers::pointer<SnapLayouter>(ui.createLayouter()));
     ui.setGenericLayouterInstance(Containers::pointer<GenericLayouter>(ui.createLayouter()));
@@ -757,6 +760,9 @@ void ThemeTest::apply() {
            <Widget>GLTest. */
     }
     if(data.features >= ThemeFeature::EventLayer) {
+        /* Nothing to check here */
+    }
+    if(data.features >= ThemeFeature::EarlyEventLayer) {
         /* Nothing to check here */
     }
     if(data.features >= ThemeFeature::LayoutLayer) {

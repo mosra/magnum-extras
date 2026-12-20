@@ -291,6 +291,7 @@ ThemeFeatures DarkTheme::doFeatures() const {
         ThemeFeature::BaseLayer|
         ThemeFeature::TextLayer|
         ThemeFeature::EventLayer|
+        ThemeFeature::EarlyEventLayer|
         ThemeFeature::LayoutLayer|
         ThemeFeature::SnapLayouter|
         ThemeFeature::GenericLayouter|
