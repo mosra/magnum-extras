@@ -834,6 +834,8 @@ void ButtonTest::setStyle() {
 
     Button button{Anchor{root, {}, {32, 16}}, data.icon, data.text, ButtonStyle::Flat};
     CORRADE_COMPARE(button.style(), ButtonStyle::Flat);
+    CORRADE_COMPARE(ui.baseLayer().style(button.backgroundData()),
+        UnsignedInt(BaseStyle::ButtonFlat));
 
     UnsignedInt previousStyleIcon, previousStyleText;
     if(data.icon != Icon::None)
