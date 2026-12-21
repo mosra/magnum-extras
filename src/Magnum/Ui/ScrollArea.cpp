@@ -404,8 +404,9 @@ ScrollArea::ScrollArea(const Anchor anchor, const ScrollAreaFlags flags): Widget
                64-bit */
             /** @todo could be non-allocated on 32-bit as well if the UI
                 (and thus the data layer) could be accessed through an
-                argument or through the layouter somehow, turning the
-                capture into just 16 bytes instead of 20 */
+                argument or through the layouter somehow, and the view node
+                accessed as parent of the contents node, turning the capture
+                into just 12 bytes instead of 20 */
             ui().genericLayouter().add(_scrollbarThumbXNode, [&dataLayer, scrollXStorage, contentsNode, viewNode, scrollbarXNode](const GenericLayouter& layouter, const NodeHandle node, Vector2& nodeOffset, Vector2& nodeSize)
             {
                 const Containers::Pair<Float, Float> thumbOfsetSize = dataLayer.storage<ScrollAreaStorage>(scrollXStorage).update(
